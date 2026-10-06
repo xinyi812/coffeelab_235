@@ -74,14 +74,30 @@
             '(prefers-reduced-motion: reduce)'
         ).matches;
 
-    function revealPage() {
-        window.setTimeout(() => {
-            document.body.classList.add('page-ready');
-        }, reduceMotion ? 0 : 220);
-    }
+   let revealTimer;
 
-    window.addEventListener('load', revealPage);
-    window.addEventListener('pageshow', revealPage);
+function revealPage() {
+    window.clearTimeout(revealTimer);
+
+    revealTimer = window.setTimeout(() => {
+        document.body.classList.remove('page-leaving');
+        document.body.classList.add('page-ready');
+    }, reduceMotion ? 0 : 100);
+}
+
+// HTML 可以顯示時就開門，不必等待全部圖片下載
+if (document.readyState === 'loading') {
+    document.addEventListener(
+        'DOMContentLoaded',
+        revealPage,
+        { once: true }
+    );
+} else {
+    revealPage();
+}
+
+// 使用瀏覽器上一頁、下一頁時重新開啟
+window.addEventListener('pageshow', revealPage);
     // 手機版：點左側網頁或選單空白處時收起
 document.addEventListener('click', function (event) {
     if (window.innerWidth > 768) return;
@@ -179,7 +195,7 @@ document.addEventListener('click', function (event) {
         document.body.classList.add('page-leaving');
 
         window.setTimeout(() => {
-            window.location.href = destination.href;
-        }, reduceMotion ? 0 : 850);
+    window.location.href = destination.href;
+    }, reduceMotion ? 0 : 500);
     });
 })();
