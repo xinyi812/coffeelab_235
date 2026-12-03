@@ -1643,7 +1643,7 @@ footer {
         linear-gradient(rgba(48, 42, 37, 0.08) 1px, transparent 1px),
         linear-gradient(90deg, rgba(48, 42, 37, 0.08) 1px, transparent 1px);
     background-size: 42px 42px;
-    transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+    transition: transform 0.32s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 .transition-door::after {
@@ -1681,7 +1681,7 @@ footer {
     background: var(--yellow-pale);
     border: 3px solid var(--ink);
     box-shadow: 10px 10px 0 var(--coral);
-    transition: opacity 0.25s ease, transform 0.35s ease;
+    transition: opacity 0.15s ease, transform 0.22s ease;
 }
 
 .transition-logo {
@@ -1732,7 +1732,7 @@ body.page-ready .transition-copy {
 body.page-ready .exhibition-transition {
     visibility: hidden;
     pointer-events: none;
-    transition: visibility 0s 0.85s;
+    transition: visibility 0s 0.34s;
 }
 
 body.page-leaving .exhibition-transition {
@@ -1746,7 +1746,14 @@ body.page-leaving .exhibition-transition {
     to { transform: translateX(350%); }
 }
 
+body.page-ready .transition-line::after {
+    animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+    body.page-ready .exhibition-transition {
+        transition-delay: 0s;
+    }
     .transition-door,
     .transition-copy,
     .transition-line::after {

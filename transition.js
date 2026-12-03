@@ -74,15 +74,20 @@
             '(prefers-reduced-motion: reduce)'
         ).matches;
 
-   let revealTimer;
+let revealTimer;
+let navigationTimer;
+let recoveryTimer;
+let isLeaving = false;
 
 function revealPage() {
     window.clearTimeout(revealTimer);
+    window.clearTimeout(recoveryTimer);
+    isLeaving = false;
 
     revealTimer = window.setTimeout(() => {
         document.body.classList.remove('page-leaving');
         document.body.classList.add('page-ready');
-    }, reduceMotion ? 0 : 100);
+    }, reduceMotion ? 0 : 30);
 }
 
 // HTML 可以顯示時就開門，不必等待全部圖片下載
@@ -97,7 +102,12 @@ if (document.readyState === 'loading') {
 }
 
 // 使用瀏覽器上一頁、下一頁時重新開啟
-window.addEventListener('pageshow', revealPage);
+window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+        window.clearTimeout(navigationTimer);
+        revealPage();
+    }
+});
     // 手機版：點左側網頁或選單空白處時收起
 document.addEventListener('click', function (event) {
     if (window.innerWidth > 768) return;
@@ -145,6 +155,8 @@ document.addEventListener('click', function (event) {
         const link = event.target.closest('a');
 
         if (!link || event.defaultPrevented) return;
+        if (event.button !== 0 || event.ctrlKey || event.metaKey ||
+            event.shiftKey || event.altKey) return;
 
         const href = link.getAttribute('href');
 
@@ -175,13 +187,15 @@ document.addEventListener('click', function (event) {
             return;
         }
 
-        if (
-            destination.href === window.location.href
-        ) {
+        if (destination.pathname === window.location.pathname &&
+            destination.search === window.location.search) {
             return;
         }
 
         event.preventDefault();
+        if (isLeaving) return;
+        isLeaving = true;
+        window.clearTimeout(revealTimer);
 
         const label = link.textContent
             .replace('▾', '')
@@ -194,8 +208,10 @@ document.addEventListener('click', function (event) {
         document.body.classList.remove('page-ready');
         document.body.classList.add('page-leaving');
 
-        window.setTimeout(() => {
-    window.location.href = destination.href;
-    }, reduceMotion ? 0 : 500);
+        navigationTimer = window.setTimeout(() => {
+            window.location.href = destination.href;
+        }, reduceMotion ? 0 : 220);
+        // 若網路太慢，避免轉場永久遮住目前頁面。
+        recoveryTimer = window.setTimeout(revealPage, 1800);
     });
 })();
