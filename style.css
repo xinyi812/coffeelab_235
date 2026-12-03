@@ -8,15 +8,17 @@
 }
 
 :root {
-    --yellow: #CCB6A7;
-    --yellow-bright: #E2D1C5;
-    --yellow-soft: #F2EAE2;
-    --yellow-pale: #FBF7F2;
-    --ink: #1A1A1B;
-    --ink-soft: #64615E;
-    --white: #FFFDF9;
-    --coral: #A84F33;
-    --shadow: 6px 6px 0 rgba(52, 58, 69, 0.16);
+    --yellow: #F2E7D3;
+    --yellow-bright: #D5A34E;
+    --yellow-soft: #F8F0E2;
+    --yellow-pale: #F2E7D3;
+    --ink: #302A25;
+    --ink-soft: #63594E;
+    --white: #FFFCF5;
+    --coral: #A84E36;
+    --slate: #23483D;
+    --leaf: #23483D;
+    --shadow: 6px 6px 0 rgba(35, 72, 61, 0.16);
 }
 
 body {
@@ -46,7 +48,7 @@ nav {
     justify-content: space-between;
     align-items: center;
     padding: 8px 5%; /* 5% 讓 Logo 更靠左邊，內容更寬 */
-    background: rgba(204, 182, 167, 0.96);
+    background: var(--slate);
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -168,7 +170,7 @@ nav {
     justify-content: center;
     text-align: center;
     background-color: var(--yellow-soft);
-    background-image: linear-gradient(rgba(242, 234, 226, 0.82), rgba(242, 234, 226, 0.82)), url('img/cover.jpg'); /* 將原本偏黃的圖片調成主視覺米色 */
+    background-image: linear-gradient(rgba(242, 231, 211, 0.82), rgba(242, 231, 211, 0.82)), url('img/cover.jpg'); /* 將原本偏黃的圖片調成主視覺米色 */
     background-size: cover;
     background-position: center;
     margin-bottom: 50px;
@@ -220,7 +222,7 @@ nav {
     display: inline-block;
     padding: 12px 35px;
     font-size: 1.05rem;
-    color: #FFFDF9 !important;
+    color: #FFFCF5 !important;
     background-color: var(--ink);
     text-decoration: none;
     border-radius: 50px;
@@ -288,7 +290,7 @@ nav {
 
 .card:hover {
     transform: translateY(-10px);
-    box-shadow: 10px 10px 0 rgba(26, 26, 27, 0.2);
+    box-shadow: 10px 10px 0 rgba(48, 42, 37, 0.2);
 }
 
 /* 圖片與輪播區塊 */
@@ -327,7 +329,8 @@ nav {
     position: absolute;
     top: 15px;
     right: 15px;
-    background: var(--yellow);
+    color: var(--white);
+    background: var(--leaf);
     padding: 5px 15px;
     border-radius: 0;
     border: 2px solid var(--ink);
@@ -412,7 +415,7 @@ nav {
 .shop-sidebar {
     flex: 1;
     min-width: 300px;
-    background: #FFFDF9;
+    background: #FFFCF5;
     padding: 25px;
     border-radius: 15px;
     box-shadow: 0 5px 15px rgba(0,0,0,0.05);
@@ -421,7 +424,7 @@ nav {
 .shop-info {
     flex: 1;
     min-width: 250px;
-    background: #FFFDF9;
+    background: #FFFCF5;
     padding: 30px;
     border-radius: 15px;
     box-shadow: 0 5px 15px rgba(0,0,0,0.05);
@@ -460,7 +463,7 @@ nav {
    ============================================================ */
 .dark-concept-section {
     width: 100%;                           /* 強制填滿螢幕左右兩端 */
-    background-color: var(--ink);            /* 深色背景（深焦糖烘焙咖） */
+    background-color: var(--slate);         /* 呼應主視覺相機的灰藍色 */
     padding: 80px 0;                      /* 上下留白 80px */
     margin: 50px 0;                       /* 與上下其他區塊保持舒服的間距 */
 }
@@ -519,7 +522,7 @@ nav {
     height: 100vh;
     height: 100dvh;
 
-    background: rgba(26, 26, 27, 0.72);
+    background: rgba(48, 42, 37, 0.72);
     backdrop-filter: blur(6px);
 }
 
@@ -733,7 +736,7 @@ nav {
     background-position: center;
     border-radius: 50%;
     margin: 0 auto 15px;
-    border: 3px solid #FFFDF9;
+    border: 3px solid #FFFCF5;
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     display: block; /* 確保圓形不變形 */
 }
@@ -764,7 +767,7 @@ nav {
 
 .contact-btn:hover {
     background-color: var(--ink);
-    color: #FFFDF9;
+    color: #FFFCF5;
 }
 
 footer {
@@ -900,7 +903,7 @@ footer {
     background: var(--yellow);
     border-left: 2px solid var(--ink);
     border-bottom: 2px solid var(--ink);
-    box-shadow: -10px 12px 0 rgba(26, 26, 27, 0.16);
+    box-shadow: -10px 12px 0 rgba(48, 42, 37, 0.16);
 
     transition: right 0.5s ease;
     z-index: 1000;
@@ -1034,7 +1037,7 @@ footer {
     text-align: left;
     background-color: var(--yellow);
     background-image:
-        linear-gradient(90deg, rgba(204, 182, 167, 0.98) 0%, rgba(204, 182, 167, 0.88) 42%, rgba(204, 182, 167, 0.18) 70%, rgba(204, 182, 167, 0.08) 100%),
+        linear-gradient(90deg, rgba(242, 231, 211, 0.98) 0%, rgba(242, 231, 211, 0.88) 42%, rgba(242, 231, 211, 0.18) 70%, rgba(242, 231, 211, 0.08) 100%),
         url('img/cover.jpg');
     background-size: cover;
     background-position: center;
@@ -1102,14 +1105,14 @@ footer {
 }
 
 .primary-btn {
-    background: var(--ink);
+    background: var(--slate);
     color: var(--white);
     box-shadow: 5px 5px 0 var(--coral);
 }
 
 .secondary-btn {
     background: var(--white);
-    box-shadow: 5px 5px 0 rgba(26, 26, 27, 0.18);
+    box-shadow: 5px 5px 0 rgba(48, 42, 37, 0.18);
 }
 
 .primary-btn:hover,
@@ -1281,7 +1284,7 @@ footer {
 }
 
 .route-card-dark {
-    background: var(--ink);
+    background: var(--slate);
     color: var(--white);
 }
 
@@ -1294,7 +1297,7 @@ footer {
 }
 
 .route-card-dark:hover {
-    background: #343A45;
+    background: #23483D;
 }
 
 .route-card strong {
@@ -1398,7 +1401,7 @@ footer {
     padding: 26px;
     background: var(--white);
     border: 2px solid var(--ink);
-    box-shadow: 4px 4px 0 rgba(26, 26, 27, 0.18);
+    box-shadow: 4px 4px 0 rgba(48, 42, 37, 0.18);
 }
 
 .flow-line article > span {
@@ -1508,7 +1511,7 @@ footer {
         min-height: 650px !important;
         padding: 72px 24px !important;
         align-items: flex-start;
-        background-image: linear-gradient(rgba(204, 182, 167, 0.82), rgba(204, 182, 167, 0.92)), url('img/cover.jpg');
+        background-image: linear-gradient(rgba(242, 231, 211, 0.82), rgba(242, 231, 211, 0.92)), url('img/cover.jpg');
     }
     .home-hero-content {
         width: 100%;
@@ -1637,8 +1640,8 @@ footer {
     width: 50.5%;
     background-color: var(--yellow);
     background-image:
-        linear-gradient(rgba(26, 26, 27, 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(26, 26, 27, 0.08) 1px, transparent 1px);
+        linear-gradient(rgba(48, 42, 37, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(48, 42, 37, 0.08) 1px, transparent 1px);
     background-size: 42px 42px;
     transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
 }
@@ -1701,7 +1704,7 @@ footer {
     width: 100%;
     height: 4px;
     overflow: hidden;
-    background: rgba(26, 26, 27, 0.18);
+    background: rgba(48, 42, 37, 0.18);
 }
 
 .transition-line::after {
@@ -1765,13 +1768,13 @@ body.page-leaving .exhibition-transition {
     cursor: default;
     background:
         linear-gradient(
-            rgba(204, 182, 167, 0.88),
-            rgba(226, 209, 197, 0.88)
+            rgba(242, 231, 211, 0.88),
+            rgba(213, 163, 78, 0.88)
         ),
         repeating-linear-gradient(
             0deg,
             transparent 0 39px,
-            rgba(26, 26, 27, 0.08) 40px
+            rgba(48, 42, 37, 0.08) 40px
         );
     border: 2px dashed var(--ink) !important;
     box-shadow: none !important;
@@ -2151,7 +2154,7 @@ body.page-leaving .exhibition-transition {
 
 .guide-later {
     color: var(--yellow-pale);
-    background: var(--ink);
+    background: var(--slate);
 
     font-weight: 700;
     text-align: center;
@@ -2423,7 +2426,7 @@ body.page-leaving .exhibition-transition {
     padding: 28px;
 
     color: var(--yellow-pale);
-    background: var(--ink);
+    background: var(--slate);
 }
 
 .feedback-note-number {
@@ -2550,7 +2553,7 @@ body.page-leaving .exhibition-transition {
     width: 19px;
     height: 19px;
     margin-top: 5px;
-    accent-color: var(--ink);
+    accent-color: var(--leaf);
 }
 
 .feedback-consent span {
@@ -2579,7 +2582,7 @@ body.page-leaving .exhibition-transition {
     padding: 15px 18px;
 
     color: var(--yellow-pale);
-    background: var(--ink);
+    background: var(--slate);
 
     border: 3px solid var(--ink);
     border-radius: 0;
@@ -3008,7 +3011,7 @@ html {
 
 .visitor-filter-button.active {
     color: var(--yellow-pale);
-    background: var(--ink);
+    background: var(--slate);
     box-shadow: 4px 4px 0 var(--coral);
 }
 
@@ -3056,3 +3059,16 @@ html {
         margin-top: 28px;
     }
 }
+
+/* 復古咖啡文化：導覽列與頁尾色彩 */
+nav, footer.site-footer { background: var(--slate); color: var(--white); }
+nav .logo, nav .logo:hover, nav .nav-links > li > a { color: var(--white); }
+nav .nav-links > li > a:hover, nav .nav-links > li > a.active { color: var(--white); box-shadow: inset 0 -3px 0 var(--yellow-bright); }
+nav .dropdown-content a { color: var(--ink); }
+.footer-actions p, .footer-actions .footer-feedback-link { color: var(--white); }
+.footer-actions .footer-feedback-link { border-bottom-color: var(--yellow-bright); }
+.footer-actions .footer-feedback-link:hover, .footer-actions .footer-feedback-link:focus-visible { color: var(--ink); }
+.feedback-page { background: radial-gradient(circle at 12% 18%, rgba(255,252,245,.65) 0 4px, transparent 5px), var(--yellow); background-size: 42px 42px, auto; }
+.journey-hero { background: radial-gradient(circle at 82% 30%, var(--coral) 0 105px, transparent 106px), linear-gradient(135deg, var(--yellow) 0 72%, #E9D5B5 72% 100%); }
+@media (max-width: 768px) { nav .nav-links > li > a { color: var(--ink); } nav .nav-links > li > a:hover, nav .nav-links > li > a.active { color: var(--ink); } .journey-hero { background: linear-gradient(150deg, var(--yellow) 0 78%, var(--coral) 78% 100%); } }
+
