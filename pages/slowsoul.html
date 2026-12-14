@@ -39,6 +39,11 @@
         grid-column: 1;
     }
 
+    #visit-album[hidden],
+    #visit-album [hidden] {
+        display: none;
+    }
+
     .visit-photo-link {
         display: block;
         aspect-ratio: 3 / 2;
@@ -256,13 +261,11 @@
     <section class="visit-album" id="visit-album" aria-labelledby="visit-album-title">
         <h3 id="visit-album-title">走訪相簿</h3>
 
-        <a class="visit-photo-link" href="../img/slowsoul-cover.jpg"
-           aria-label="放大照片：慢靈魂咖啡封面照">
-            <img src="../img/slowsoul-cover.jpg" alt="慢靈魂咖啡封面照"
-                 loading="lazy" decoding="async" draggable="false">
+        <a class="visit-photo-link" hidden>
+            <img alt="" decoding="async" draggable="false">
         </a>
 
-        <div class="visit-album-controls">
+        <div class="visit-album-controls" hidden>
             <button type="button" data-step="-1" aria-label="上一張">‹</button>
             <button type="button" data-step="1" aria-label="下一張">›</button>
         </div>
@@ -279,24 +282,22 @@
 <script>
 (() => {
     const album = document.querySelector('#visit-album');
+    const controls = album.querySelector('.visit-album-controls');
     const link = album.querySelector('.visit-photo-link');
     const image = link.querySelector('img');
     const dialog = album.querySelector('dialog');
     const largeImage = dialog.querySelector('img');
 
-    // 先顯示原有封面，另外讀取 img 資料夾裡依序編號的六張照片。
-    const photos = [
-        { path: '../img/slowsoul-cover.jpg', label: '慢靈魂咖啡封面照' },
-        ...Array.from({ length: 6 }, (_, i) => ({
-            path: '../img/slowsoul' + String(i + 1).padStart(2, '0') + '.jpg',
-            label: '慢靈魂咖啡走訪照片 ' + (i + 1)
-        }))
-    ];
+    // 相簿只使用 img 資料夾裡依序編號的走訪照片。
+    const photos = Array.from({ length: 6 }, (_, i) => ({
+        path: '../img/slowsoul' + String(i + 1).padStart(2, '0') + '.jpg',
+        label: '慢靈魂咖啡走訪照片 ' + (i + 1)
+    }));
     const unavailable = new Set();
     let request = 0;
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let index = 0;
+    let index = -1;
     let playing = !motion.matches && 'IntersectionObserver' in window;
     let visible = false;
     let timer;
@@ -305,7 +306,8 @@
 
     async function show(step) {
         const currentRequest = ++request;
-        for (let offset = 1; offset < photos.length; offset++) {
+        const limit = index < 0 ? photos.length : photos.length - 1;
+        for (let offset = 1; offset <= limit; offset++) {
             const candidate = (index + step * offset + photos.length) % photos.length;
             if (unavailable.has(candidate)) continue;
             const { path, label } = photos[candidate];
@@ -324,11 +326,14 @@
             image.src = path;
             link.href = path;
             link.setAttribute('aria-label', '放大照片：' + label);
+            link.hidden = false;
+            controls.hidden = unavailable.size >= photos.length - 1;
             return;
         }
         if (unavailable.size >= photos.length - 1) {
             pause();
-            album.querySelector('.visit-album-controls').style.display = 'none';
+            controls.hidden = true;
+            if (index < 0) album.hidden = true;
         }
     }
 
@@ -342,7 +347,7 @@
     function syncPlayback() {
         window.clearInterval(timer);
 
-        if (playing && visible && !document.hidden) {
+        if (index >= 0 && playing && visible && !document.hidden) {
             timer = window.setInterval(() => show(1), 5000);
         }
     }
@@ -413,7 +418,7 @@
     }
 
     document.addEventListener('visibilitychange', syncPlayback);
-    syncPlayback();
+    show(1).then(syncPlayback);
 })();
 </script>
 
