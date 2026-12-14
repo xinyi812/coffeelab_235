@@ -71,6 +71,7 @@
             margin: 0;
             color: #514437;
             line-height: 1.7;
+            text-wrap: balance;
         }
         .journey-map__stop:last-child h3 { color: #23483d; }
         @media (min-width: 900px) {
@@ -94,6 +95,21 @@
                 text-align: center;
             }
             .journey-map__number { margin: 0 auto .75rem; }
+            .journey-map__stop p {
+                max-inline-size: 22rem;
+                margin-inline: auto;
+                text-align: left;
+            }
+            /* 彎道旁的文字讓出外側空間，以頁面底色隔開虛線。 */
+            .journey-map__stop:nth-child(3) > div,
+            .journey-map__stop:nth-child(5) > div {
+                width: min(82%, 20rem);
+                box-sizing: border-box;
+                margin-inline: auto;
+                padding: .2rem .35rem;
+                background: #f1e7d4;
+                border-radius: .45rem;
+            }
             .journey-map__stop:nth-child(4) { grid-area: 2 / 3; }
             .journey-map__stop:nth-child(5) { grid-area: 2 / 1; }
             .journey-map__stop:nth-child(6) { grid-area: 3 / 2; }
@@ -128,7 +144,7 @@
             <div class="section-heading-row"><div><p class="section-kicker">HOW TO PLAY</p><h2>一趟從探索到展出的旅程</h2></div><p class="section-note">Unity 2D 互動敘事遊戲</p></div>
             <div class="journey-map">
                 <svg class="journey-map__trace" viewBox="0 0 1200 576" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                    <path d="M 200 35 C 340 21 465 48 600 35 S 855 21 1000 35 C 1184 44 1186 222 1000 227 C 748 250 442 206 200 227 C 28 236 20 382 193 405 C 328 427 459 406 600 419 S 874 428 1000 419"
+                    <path d="M 200 35 C 340 21 465 48 600 35 S 855 21 1000 35 C 1085 37 1164 50 1164 126 C 1164 199 1105 225 1000 227 C 748 250 442 206 200 227 C 107 230 36 248 36 320 C 36 380 106 401 193 405 C 328 427 459 406 600 419 S 874 428 1000 419"
                         fill="none" stroke="#a2543f" stroke-width="3" stroke-linecap="round"
                         stroke-dasharray="3 8" vector-effect="non-scaling-stroke"/>
                 </svg>
