@@ -9,6 +9,134 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
     <script src="../transition.js" defer></script>
     <script src="../guide.js" defer></script>
+    <style>
+    .visit-side-column {
+        flex: 1;
+        min-width: 0;
+        align-self: flex-start;
+    }
+
+    .visit-album {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 12px;
+        margin-top: 20px;
+        padding: 20px;
+        background: #fff;
+        color: #302A25;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, .05);
+    }
+
+    .visit-album h3 {
+        grid-row: 1;
+        margin: 0;
+    }
+
+    .visit-photo-link,
+    .visit-album-controls {
+        grid-row: 2;
+        grid-column: 1;
+    }
+
+    .visit-photo-link {
+        display: block;
+        aspect-ratio: 3 / 2;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #F2E7D3;
+        touch-action: pan-y pinch-zoom;
+        cursor: zoom-in;
+    }
+
+    .visit-photo-link img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .visit-album-controls {
+        display: flex;
+        align-self: center;
+        align-items: center;
+        justify-content: space-between;
+        padding-inline: 8px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .visit-album-controls button,
+    .visit-photo-dialog button {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        min-height: 44px;
+        min-width: 44px;
+        background: #23483D;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .visit-photo-dialog {
+        width: min(92vw, 960px);
+        max-width: 92vw;
+        max-height: 92vh;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 0;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .visit-album-controls button {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 50%;
+        background: rgba(48, 42, 37, .75);
+        font-size: 1.5rem;
+        line-height: 1;
+        pointer-events: auto;
+    }
+
+    @media (min-width: 769px) {
+        .visit-side-column {
+            position: sticky;
+            top: 100px;
+        }
+    }
+
+    .visit-photo-dialog::backdrop {
+        background: rgba(0, 0, 0, .75);
+    }
+
+    .visit-photo-dialog button {
+        display: block;
+        margin: 0 0 10px auto;
+    }
+
+    .visit-photo-dialog img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 75vh;
+        margin: auto;
+    }
+
+    @media (max-width: 768px) {
+        .visit-shop-layout {
+            flex-direction: column;
+        }
+
+        .visit-shop-layout > .shop-content,
+        .visit-side-column {
+            width: 100%;
+        }
+    }
+</style>
 </head>
 <body>
     <nav>
@@ -54,7 +182,7 @@
         </p>
     </div>
 
-    <div class="shop-container" style="display: flex; gap: 40px; align-items: flex-start;">
+    <div class="shop-container visit-shop-layout" style="display: flex; gap: 40px; align-items: flex-start;">
 
         <div class="shop-content" style="flex: 2;">
             <h2 style="color: #302A25; margin-bottom: 25px; border-bottom: 2px solid #A84E36; padding-bottom: 10px;">職人專訪</h2>
@@ -115,7 +243,8 @@
             </div>
         </div>
 
-        <div class="shop-sidebar" style="flex: 1; background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); position: sticky; top: 100px;">
+        <div class="visit-side-column">
+        <div class="shop-sidebar" style="width: 100%; box-sizing: border-box; background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); position: static;">
             <h3 style="margin-bottom: 15px;">店家資訊</h3>
             <p><strong>📍 地址：</strong> 621嘉義縣民雄鄉復興路93號</p>
             <p><strong>⏰ 營業時間：</strong> 12:00 - 19:00（固定週二、三公休）</p>
@@ -123,6 +252,170 @@
             <hr style="margin: 20px 0; border: none; border-top: 1px solid #D5A34E;">
             <a href="https://www.instagram.com/slowsoulcoffee?utm_source=ig_web_button_share_sheet&amp;igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" style="color: #302A25; text-decoration: none; font-weight: bold;">Instagram 🔗</a>
         </div>
+
+    <section class="visit-album" id="visit-album" aria-labelledby="visit-album-title">
+        <h3 id="visit-album-title">走訪相簿</h3>
+
+        <a class="visit-photo-link" href="../img/slowsoul-cover.jpg"
+           aria-label="放大照片：慢靈魂咖啡封面照">
+            <img src="../img/slowsoul-cover.jpg" alt="慢靈魂咖啡封面照"
+                 loading="lazy" decoding="async" draggable="false">
+        </a>
+
+        <div class="visit-album-controls">
+            <button type="button" data-step="-1" aria-label="上一張">‹</button>
+            <button type="button" data-step="1" aria-label="下一張">›</button>
+        </div>
+
+        <dialog class="visit-photo-dialog" aria-label="走訪照片大圖">
+            <form method="dialog">
+                <button autofocus>關閉</button>
+            </form>
+            <img alt="">
+        </dialog>
+    </section>
+        </div>
+
+<script>
+(() => {
+    const album = document.querySelector('#visit-album');
+    const link = album.querySelector('.visit-photo-link');
+    const image = link.querySelector('img');
+    const dialog = album.querySelector('dialog');
+    const largeImage = dialog.querySelector('img');
+
+    // 先顯示原有封面，另外讀取 img 資料夾裡依序編號的六張照片。
+    const photos = [
+        { path: '../img/slowsoul-cover.jpg', label: '慢靈魂咖啡封面照' },
+        ...Array.from({ length: 6 }, (_, i) => ({
+            path: '../img/slowsoul' + String(i + 1).padStart(2, '0') + '.jpg',
+            label: '慢靈魂咖啡走訪照片 ' + (i + 1)
+        }))
+    ];
+    const unavailable = new Set();
+    let request = 0;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+    let playing = !motion.matches && 'IntersectionObserver' in window;
+    let visible = false;
+    let timer;
+    let touchStart;
+    let lastSwipe = -Infinity;
+
+    async function show(step) {
+        const currentRequest = ++request;
+        for (let offset = 1; offset < photos.length; offset++) {
+            const candidate = (index + step * offset + photos.length) % photos.length;
+            if (unavailable.has(candidate)) continue;
+            const { path, label } = photos[candidate];
+            const loaded = await new Promise(resolve => {
+                const probe = new Image();
+                probe.onload = () => resolve(true);
+                probe.onerror = () => resolve(false);
+                probe.src = path;
+            });
+            if (!loaded) unavailable.add(candidate);
+            if (currentRequest !== request) return;
+            if (!loaded) continue;
+
+            index = candidate;
+            image.alt = label;
+            image.src = path;
+            link.href = path;
+            link.setAttribute('aria-label', '放大照片：' + label);
+            return;
+        }
+        if (unavailable.size >= photos.length - 1) {
+            pause();
+            album.querySelector('.visit-album-controls').style.display = 'none';
+        }
+    }
+
+    image.addEventListener('load', () => {
+        if (!motion.matches) {
+            image.getAnimations?.().forEach(animation => animation.cancel());
+            image.animate?.([{ opacity: .45 }, { opacity: 1 }], 260);
+        }
+    });
+
+    function syncPlayback() {
+        window.clearInterval(timer);
+
+        if (playing && visible && !document.hidden) {
+            timer = window.setInterval(() => show(1), 5000);
+        }
+    }
+
+    const pause = () => {
+        playing = false;
+        request++;
+        syncPlayback();
+    };
+
+    function manualStep(step) {
+        pause();
+        show(step);
+    }
+
+    album.querySelectorAll('[data-step]').forEach(button => {
+        button.addEventListener('click', () => manualStep(Number(button.dataset.step)));
+    });
+
+    link.addEventListener('touchstart', event => {
+        const point = event.touches[0];
+        touchStart = event.touches.length === 1
+            ? { x: point.clientX, y: point.clientY }
+            : null;
+    }, { passive: true });
+
+    link.addEventListener('touchcancel', () => {
+        touchStart = null;
+    });
+
+    link.addEventListener('touchend', event => {
+        const start = touchStart;
+        touchStart = null;
+        if (!start || event.touches.length) return;
+
+        const point = event.changedTouches[0];
+        const dx = point.clientX - start.x;
+        const dy = point.clientY - start.y;
+
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            lastSwipe = performance.now();
+            manualStep(dx < 0 ? 1 : -1);
+        }
+    }, { passive: true });
+
+    link.addEventListener('click', event => {
+        if (event.detail && performance.now() - lastSwipe < 400) {
+            event.preventDefault();
+            return;
+        }
+
+        pause();
+        if (typeof dialog.showModal !== 'function') return;
+
+        event.preventDefault();
+        largeImage.alt = image.alt;
+        largeImage.src = link.href;
+        dialog.showModal();
+    });
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+            visible = entry.intersectionRatio >= .35;
+            syncPlayback();
+        }, { threshold: .35 }).observe(link);
+    } else {
+        visible = true;
+    }
+
+    document.addEventListener('visibilitychange', syncPlayback);
+    syncPlayback();
+})();
+</script>
 
     </div>
     
