@@ -390,11 +390,31 @@
         }
     }
 
+    let shownPhoto = image.complete && image.naturalWidth ? image.currentSrc : '';
     image.addEventListener('load', () => {
-        if (!motion.matches) {
-            image.getAnimations?.().forEach(animation => animation.cancel());
-            image.animate?.([{ opacity: .45 }, { opacity: 1 }], 260);
+        const newPhoto = image.currentSrc;
+        const oldPhoto = shownPhoto;
+        shownPhoto = newPhoto;
+        if (motion.matches || !image.animate || oldPhoto === newPhoto) return;
+        image.getAnimations?.().forEach(animation => animation.cancel());
+        link.querySelector('.journal-outgoing')?.remove();
+        if (oldPhoto) {
+            const outgoing = new Image();
+            outgoing.className = 'journal-outgoing';
+            outgoing.alt = '';
+            outgoing.setAttribute('aria-hidden', 'true');
+            outgoing.src = oldPhoto;
+            link.append(outgoing);
+            const exit = outgoing.animate([
+                { transform: 'translateX(0)', opacity: 1 },
+                { transform: 'translateX(-16%) rotate(-2deg)', opacity: 0 }
+            ], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+            exit.finished.then(() => outgoing.remove(), () => outgoing.remove());
         }
+        image.animate([
+            { transform: 'translateX(6%)', opacity: .58 },
+            { transform: 'translateX(0)', opacity: 1 }
+        ], { duration: 320, easing: 'ease-out' });
     });
 
     function syncPlayback() {

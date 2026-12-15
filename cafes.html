@@ -54,7 +54,7 @@
 
            <a class="card" href="pages/qianhua.html">
                 <div class="card-tag">六腳鄉</div>
-                <div class="card-img" style="background-image: url('img/qianhua-thumb.webp');"></div>
+                <div class="card-img"><img class="journal-cover" src="img/qianhua-thumb.webp" alt=""></div>
                 <div class="card-info">
                     <h3>鉛花咖啡 Qianhua</h3>
                     <p>曾經養鵝的空間，保留老紅磚與柱子，如今因咖啡重新成為不同世代相聚、交流的地方。</p>
@@ -63,7 +63,7 @@
 
             <a class="card" href="pages/yusen.html">
                 <div class="card-tag">新港鄉</div>
-                <div class="card-img" style="background-image: url('img/yusen-thumb.webp');"></div> <div class="card-info">
+                <div class="card-img"><img class="journal-cover" src="img/yusen-thumb.webp" alt=""></div> <div class="card-info">
                     <h3>裕森咖啡 Yusen</h3>
                     <p>藏身於車庫二樓，窗外是一片新港田野。從咖啡烘焙、研究到教學，這裡承載著職人實踐理想的日常。</p>
                 </div>
@@ -71,7 +71,7 @@
 
             <a class="card" href="pages/slowsoul.html">
                 <div class="card-tag">民雄鄉</div>
-                <div class="card-img" style="background-image: url('img/slowsoul-thumb.webp');"></div> <div class="card-info">
+                <div class="card-img"><img class="journal-cover" src="img/slowsoul-thumb.webp" alt=""></div> <div class="card-info">
                     <h3>慢靈魂咖啡 Slow Soul</h3>
                     <p>黑膠唱片、老式音響與自家烘焙咖啡，在爵士樂緩緩播放的空間裡，感受民雄小鎮自在的生活節奏。</p>
                 </div>
@@ -109,6 +109,28 @@
 </footer>
 
     <script>
+        document.querySelectorAll('.cafe-grid .journal-cover').forEach(photo => {
+            let ready = photo.complete && photo.naturalWidth > 0;
+            let visible = !('IntersectionObserver' in window);
+            let observer;
+            const develop = () => {
+                if (!ready || !visible) return;
+                photo.classList.add('is-developed');
+                observer?.disconnect();
+            };
+            photo.addEventListener('load', () => { ready = true; develop(); }, { once: true });
+            photo.addEventListener('error', () => { photo.hidden = true; observer?.disconnect(); }, { once: true });
+            if (!visible && !(photo.complete && !photo.naturalWidth)) {
+                observer = new IntersectionObserver(([entry]) => {
+                    visible = entry.isIntersecting;
+                    develop();
+                });
+                observer.observe(photo);
+            }
+            if (photo.complete && !photo.naturalWidth) photo.hidden = true;
+            develop();
+        });
+
         const mobileMenu = document.querySelector('#mobile-menu');
         const navLinks = document.querySelector('.nav-links');
         const dropdown = document.querySelector('.dropdown');

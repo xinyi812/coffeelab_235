@@ -3115,6 +3115,77 @@ nav .dropdown-content a { color: var(--ink); }
     pointer-events: none;
 }
 
+/* 走訪手帳：照片顯影、旅程筆圈、圖鑑書籤 */
+.cafe-grid .card-img:has(.journal-cover) { background: #eee1c9; }
+.cafe-grid .journal-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+.cafe-grid .journal-cover[hidden] { display: none; }
+.qianhua-photo-link, .visit-photo-link { position: relative; }
+.qianhua-photo-link > .journal-outgoing, .visit-photo-link > .journal-outgoing {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.journal-ring { position: relative; display: inline-block; }
+.journal-ring svg {
+    position: absolute;
+    inset: -5px -9px;
+    width: calc(100% + 18px);
+    height: calc(100% + 10px);
+    color: #a2543f;
+    opacity: .8;
+    pointer-events: none;
+}
+.journal-ring path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    vector-effect: non-scaling-stroke;
+}
+.modal[id^="modal"] .modal-content h2::before {
+    content: "";
+    display: inline-block;
+    width: .54em;
+    height: .8em;
+    margin-inline-end: .45em;
+    border-radius: 58% 44% 55% 46%;
+    background: linear-gradient(105deg, #8e533f 43%, #e8c49b 45% 52%, #8e533f 54%);
+    transform: rotate(27deg);
+    vertical-align: -.03em;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .cafe-grid .journal-cover.is-developed { animation: journal-develop 520ms ease-out both; }
+    .journal-ring.is-awaiting svg { visibility: hidden; }
+    .journal-ring.is-drawn path { animation: journal-pencil-circle 580ms ease-out both; }
+    .modal[id^="modal"] .modal-content h2::before { animation: journal-bean-hop 360ms ease-out; }
+    .guide-assistant.is-open .guide-character :is(.guide-character-image, .guide-character-fallback) {
+        animation: journal-guide-peek 420ms ease-out;
+    }
+    @keyframes journal-develop {
+        from { opacity: .45; filter: sepia(.35) saturate(.65) brightness(1.12); }
+        to { opacity: 1; filter: none; }
+    }
+    @keyframes journal-pencil-circle {
+        from { stroke-dashoffset: 1; }
+        to { stroke-dashoffset: 0; }
+    }
+    @keyframes journal-bean-hop {
+        45% { transform: translateY(-4px) rotate(40deg); }
+        77% { transform: translateY(1px) rotate(22deg); }
+    }
+    @keyframes journal-guide-peek {
+        36% { transform: translateY(-5px) rotate(-8deg); }
+        72% { transform: translateY(-1px) rotate(4deg); }
+    }
+}
+
 /* 只有點擊時才動，減少動態偏好下保留原本的切換功能。 */
 @media (prefers-reduced-motion: no-preference) {
     .exhibition-stamp.stamp-tap::before,
