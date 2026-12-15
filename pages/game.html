@@ -16,7 +16,14 @@
             margin-top: 2rem;
             color: #302a25;
         }
-        .journey-map__trace { display: none; }
+        .journey-map__trace {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
         .journey-map__stops {
             position: relative;
             display: grid;
@@ -74,15 +81,38 @@
             text-wrap: balance;
         }
         .journey-map__stop:last-child h3 { color: #23483d; }
-        @media (min-width: 900px) {
-            .journey-map__trace {
-                display: block;
-                position: absolute;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                pointer-events: none;
+        .journey-map__trail { visibility: hidden; }
+        .journey-map.is-tracking .journey-map__trail { visibility: visible; }
+        .journey-map.is-tracking .journey-map__trail-base { opacity: .32; }
+        .journey-map.is-tracking .journey-map__stops::before { opacity: .32; }
+        .journey-map.is-tracking .journey-map__stops::after {
+            content: "";
+            position: absolute;
+            top: 1.4rem;
+            left: calc(1.4rem - 1px);
+            height: var(--journey-height, 0px);
+            border-left: 2px dashed #a2543f;
+            pointer-events: none;
+        }
+        .journey-map.is-tracking .journey-map__stop { z-index: 1; }
+        .journey-map.is-tracking .journey-map__number {
+            background: #fffaf0;
+            border-color: #963e2d;
+            color: #963e2d;
+        }
+        .journey-map.is-tracking .journey-map__stop.is-visited .journey-map__number {
+            background: #963e2d;
+            border-color: #963e2d;
+            color: #fff;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .journey-map.is-tracking .journey-map__number {
+                transition: background-color .16s ease, color .16s ease;
             }
+        }
+        @media (min-width: 900px) {
+            .journey-map.is-tracking .journey-map__stops::after { display: none; }
+            .journey-map__trace { opacity: 1; }
             .journey-map__stops {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
                 grid-template-rows: repeat(3, minmax(12rem, 1fr));
@@ -144,9 +174,14 @@
             <div class="section-heading-row"><div><p class="section-kicker">HOW TO PLAY</p><h2>一趟從探索到展出的旅程</h2></div><p class="section-note">Unity 2D 互動敘事遊戲</p></div>
             <div class="journey-map">
                 <svg class="journey-map__trace" viewBox="0 0 1200 576" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                    <path d="M 200 35 C 340 21 465 48 600 35 S 855 21 1000 35 C 1085 37 1164 50 1164 126 C 1164 199 1105 225 1000 227 C 748 250 442 206 200 227 C 107 230 36 248 36 320 C 36 380 106 401 193 405 C 328 427 459 406 600 419 S 874 428 1000 419"
-                        fill="none" stroke="#a2543f" stroke-width="3" stroke-linecap="round"
-                        stroke-dasharray="3 8" vector-effect="non-scaling-stroke"/>
+                    <defs>
+                        <path id="journey-route" d="M 200 35 C 340 21 465 48 600 35 S 855 21 1000 35 C 1085 37 1164 50 1164 126 C 1164 199 1105 225 1000 227 C 748 250 442 206 200 227 C 107 230 36 248 36 320 C 36 380 106 401 193 405 C 328 427 459 406 600 419 S 874 428 1000 419"/>
+                        <mask id="journey-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="576">
+                            <use href="#journey-route" class="journey-map__reveal" fill="none" stroke="#fff" stroke-width="16"/>
+                        </mask>
+                    </defs>
+                    <use href="#journey-route" class="journey-map__trail-base" fill="none" stroke="#a2543f" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 8"/>
+                    <use href="#journey-route" class="journey-map__trail" mask="url(#journey-reveal)" fill="none" stroke="#a2543f" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 8"/>
                 </svg>
                 <ol class="journey-map__stops" role="list">
                     <li class="journey-map__stop"><span class="journey-map__number" aria-hidden="true">01</span><div><h3>展開旅程</h3><p>跟著主角接下攝影展的任務，踏上走訪嘉義咖啡館的旅程。</p></div></li>
@@ -211,6 +246,75 @@
                 observer.disconnect();
             }, { threshold: .6 });
             observer.observe(ring);
+        })();
+    </script>
+    <script>
+        (() => {
+            const map = document.querySelector('.journey-map');
+            const route = map?.querySelector('#journey-route');
+            const reveal = map?.querySelector('.journey-map__reveal');
+            const stops = [...(map?.querySelectorAll('.journey-map__stop') ?? [])];
+            if (!route?.getTotalLength || !reveal || stops.length !== 7) return;
+
+            const length = route.getTotalLength();
+            if (!length) return;
+            const coordinates = [[200, 35], [600, 35], [1000, 35], [1000, 227], [200, 227], [600, 419], [1000, 419]];
+            const samples = Array.from({ length: 601 }, (_, i) => route.getPointAtLength(length * i / 600));
+            const marks = coordinates.map(([x, y]) => length * samples.reduce((best, point, i) => {
+                const distance = (point.x - x) ** 2 + (point.y - y) ** 2;
+                return distance < best.distance ? { index: i, distance } : best;
+            }, { index: 0, distance: Infinity }).index / 600);
+            const markers = stops.map(stop => stop.querySelector('.journey-map__number'));
+            const wide = window.matchMedia('(min-width: 900px)');
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+            reveal.setAttribute('stroke-dasharray', length + ' ' + length);
+            map.classList.add('is-tracking');
+
+            let latest = -2, shown = 0, scrollFrame = 0, animationFrame = 0, lastWide;
+            function paint(distance, last) {
+                shown = distance;
+                reveal.setAttribute('stroke-dashoffset', length - distance);
+                stops.forEach((stop, index) => stop.classList.toggle('is-visited', index <= last));
+            }
+            function update() {
+                scrollFrame = 0;
+                const isWide = wide.matches;
+                const resized = lastWide !== isWide;
+                lastWide = isWide;
+                const gate = window.innerHeight * .72;
+                const rows = isWide ? [2, 4, 6] : [0, 1, 2, 3, 4, 5, 6];
+                const row = rows.findLastIndex(index => markers[index].getBoundingClientRect().top <= gate);
+                const target = rows[row] ?? -1;
+                const before = latest;
+                latest = target;
+                if (!isWide) {
+                    const height = target < 0 ? 0 : markers[target].getBoundingClientRect().top - markers[0].getBoundingClientRect().top;
+                    map.style.setProperty('--journey-height', height + 'px');
+                }
+                if (before === target && isWide && !resized && !reduced.matches) return;
+                cancelAnimationFrame(animationFrame);
+                const destination = marks[target] ?? 0;
+                const previousRow = rows.indexOf(before);
+                if (!isWide || resized || reduced.matches || before === -2 || target <= before || row - previousRow > 1) {
+                    paint(destination, target);
+                    return;
+                }
+                const start = performance.now();
+                const from = shown;
+                const animate = now => {
+                    const t = Math.min(1, (now - start) / 480);
+                    const progress = from + (destination - from) * t;
+                    paint(progress, t === 1 ? target : marks.findLastIndex(mark => mark <= progress + .1));
+                    if (t < 1) animationFrame = requestAnimationFrame(animate);
+                };
+                animationFrame = requestAnimationFrame(animate);
+            }
+            const schedule = () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(update); };
+            update();
+            window.addEventListener('scroll', schedule, { passive: true });
+            window.addEventListener('resize', schedule);
+            reduced.addEventListener?.('change', schedule);
+            if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(map);
         })();
     </script>
 </body>
