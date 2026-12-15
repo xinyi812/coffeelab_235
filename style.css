@@ -3079,3 +3079,112 @@ nav .dropdown-content a { color: var(--ink); }
 .journey-hero { background: radial-gradient(circle at 82% 30%, var(--coral) 0 105px, transparent 106px), linear-gradient(135deg, var(--yellow) 0 72%, #E9D5B5 72% 100%); }
 @media (max-width: 768px) { nav .nav-links > li > a { color: var(--ink); } nav .nav-links > li > a:hover, nav .nav-links > li > a.active { color: var(--ink); } .journey-hero { background: linear-gradient(150deg, var(--yellow) 0 78%, var(--coral) 78% 100%); } }
 
+/* 走訪手帳：咖啡館總覽的紙膠帶與微斜照片 */
+.cafe-grid > a.card {
+    --journal-tape: #f2d082;
+    --journal-photo-tilt: -1.4deg;
+    --journal-tape-tilt: -9deg;
+}
+.cafe-grid > a.card[href$="/yusen.html"] {
+    --journal-tape: #e2aca5;
+    --journal-photo-tilt: 1.4deg;
+    --journal-tape-tilt: 8deg;
+}
+.cafe-grid > a.card[href$="/slowsoul.html"] {
+    --journal-tape: #b7c7a4;
+    --journal-photo-tilt: -1.2deg;
+    --journal-tape-tilt: -6deg;
+}
+.cafe-grid > a.card > .card-img {
+    margin: 16px 14px 0;
+    transform: rotate(var(--journal-photo-tilt));
+    box-shadow: 0 3px 6px rgba(48, 42, 37, .2);
+}
+.cafe-grid > a.card::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    left: 24px;
+    width: 62px;
+    height: 19px;
+    background: repeating-linear-gradient(120deg, rgba(255, 255, 255, .14) 0 2px, transparent 2px 7px), var(--journal-tape);
+    opacity: .94;
+    clip-path: polygon(0 0, 100% 0, 96% 22%, 100% 42%, 96% 63%, 100% 82%, 97% 100%, 0 100%, 4% 78%, 0 61%, 4% 40%, 0 20%);
+    transform: rotate(var(--journal-tape-tilt));
+    pointer-events: none;
+}
+
+/* 頁尾保持兩側連結原位，把收尾字樣放在中央。 */
+footer.site-footer::after {
+    content: "今天走到這裡。";
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    padding: 3px 0 5px 49px;
+    color: #f2dfbd;
+    font-family: "Kaiti TC", "標楷體", "Noto Serif TC", serif;
+    font-style: italic;
+    letter-spacing: .12em;
+    background:
+        radial-gradient(ellipse at center, transparent 50%, #cfa07980 55%, #cfa07938 64%, transparent 70%) left 1px center / 39px 23px no-repeat,
+        radial-gradient(ellipse at center, transparent 54%, #cfa07950 60%, transparent 69%) left 3px center / 37px 26px no-repeat;
+    pointer-events: none;
+}
+@media (max-width: 600px) {
+    footer.site-footer::after { grid-row: 3; }
+}
+
+/* 只有點擊時才動，減少動態偏好下保留原本的切換功能。 */
+@media (prefers-reduced-motion: no-preference) {
+    .exhibition-stamp.stamp-tap::before,
+    .exhibition-stamp.stamp-tap::after {
+        content: "";
+        position: absolute;
+        width: 19px;
+        height: 19px;
+        left: 3%;
+        top: 8%;
+        background: #d5a34e;
+        clip-path: polygon(50% 0, 62% 36%, 100% 50%, 64% 63%, 50% 100%, 36% 63%, 0 50%, 37% 37%);
+        pointer-events: none;
+        animation: journal-star-pop 560ms ease-out both;
+        --star-x: -23px;
+        --star-y: -22px;
+    }
+    .exhibition-stamp.stamp-tap::after {
+        left: 3%;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        background: #a84e36;
+        --star-x: -29px;
+        --star-y: -7px;
+        animation-delay: 55ms;
+    }
+    @keyframes journal-star-pop {
+        0% { opacity: 0; transform: scale(.2) rotate(-14deg); }
+        45% { opacity: 1; }
+        75% { opacity: .95; }
+        100% { opacity: 0; transform: translate(var(--star-x), var(--star-y)) scale(.88) rotate(14deg); }
+    }
+    .visit-note[open] > summary[aria-label="走訪筆記：紅磚"] > svg { animation: journal-brick-drop 420ms ease-out; }
+    .visit-note[open] > summary[aria-label="走訪筆記：老車"] > svg { animation: journal-car-roll 470ms ease-in-out; }
+    .visit-note[open] > summary[aria-label="走訪筆記：黑膠"] > svg { animation: journal-record-spin 480ms ease-out forwards; }
+    @keyframes journal-brick-drop {
+        0% { transform: translateY(-10px) rotate(-8deg); }
+        65% { transform: translateY(2px) rotate(2deg); }
+        85% { transform: translateY(-2px); }
+    }
+    @keyframes journal-car-roll {
+        0% { transform: translateX(-5px); }
+        70% { transform: translateX(7px); }
+    }
+    @keyframes journal-record-spin {
+        from { transform: rotate(0); }
+        to { transform: rotate(180deg); }
+    }
+}
+
