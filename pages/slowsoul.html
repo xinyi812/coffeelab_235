@@ -142,6 +142,43 @@
         }
     }
 </style>
+    <style>
+        .visit-note { margin: 16px 0 20px; }
+        .visit-note summary {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            box-sizing: border-box;
+            border: 1px dashed #a84e36;
+            border-radius: 50%;
+            background: #f8f0e2;
+            color: #a84e36;
+            list-style: none;
+            cursor: pointer;
+        }
+        .visit-note summary::-webkit-details-marker { display: none; }
+        .visit-note summary:focus-visible {
+            outline: 2px solid #23483d;
+            outline-offset: 3px;
+        }
+        .visit-note[open] summary { color: #fffaf1; background: #a84e36; }
+        .visit-note__paper {
+            margin-top: 8px;
+            padding: 10px 14px;
+            border-left: 3px solid #a84e36;
+            background: #f8f0e2;
+            color: #302a25;
+            font-size: .95rem;
+        }
+        .visit-note__paper p { margin: 2px 0 0; }
+        @media (prefers-reduced-motion: no-preference) {
+            .visit-note[open] .visit-note__paper { animation: visit-note-unfold 240ms ease-out both; }
+            @keyframes visit-note-unfold {
+                from { transform: translateY(-4px); opacity: .35; }
+            }
+        }
+    </style>
 </head>
 <body>
     <nav>
@@ -211,6 +248,15 @@
                     <p style="margin-bottom: 15px;">這臺唱機原本的主人已經離世，家人希望能找到願意繼續使用它的人。佳晉接手後，開始接觸黑膠唱片，也慢慢累積自己的音樂收藏。</p>
                     <p style="margin-bottom: 15px;">隨著唱片與音響設備越來越多，他重新規劃店內空間，設置專門聆聽音樂的區域，讓客人除了品嚐咖啡，也能坐下來欣賞不同年代的音樂。</p>
                     <p style="margin-bottom: 15px;">店內的黑膠唱片、卡帶、老式收音機與音響設備，都是佳晉多年來陸續收藏的物件。這些老物件並非單純的裝飾，而是仍然參與著咖啡館的日常，讓過去的聲音得以在現在繼續播放。</p>
+                    <details class="visit-note">
+                        <summary aria-label="走訪筆記：黑膠" title="走訪筆記：黑膠">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M6.5 12A5.5 5.5 0 0 1 12 6.5m5.5 5.5a5.5 5.5 0 0 1-5.5 5.5"/></svg>
+                        </summary>
+                        <div class="visit-note__paper">
+                            <strong>走訪筆記｜一張唱片，讓客人坐了下來</strong>
+                            <p>原本以外帶為主的慢靈魂，從接手一臺 1968 年的唱機開始，慢慢有了能坐下來聽音樂的角落。</p>
+                        </div>
+                    </details>
                 </div>
 
                 <div style="margin-bottom: 35px;">

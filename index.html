@@ -9,6 +9,33 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
     <script src="transition.js" defer></script>
     <script src="guide.js" defer></script>
+    <style>
+        .exhibition-stamp .stamp-trigger {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .exhibition-stamp .stamp-trigger:focus-visible {
+            outline: 3px dashed #302a25;
+            outline-offset: 5px;
+        }
+        .exhibition-stamp[data-stamped="true"] {
+            background: #a84e36;
+            color: #fffaf1;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .exhibition-stamp.stamp-tap { animation: chiayi-stamp-tap 420ms ease-out; }
+            @keyframes chiayi-stamp-tap {
+                30% { rotate: -9deg; scale: .91; }
+                67% { rotate: 5deg; scale: 1.04; }
+            }
+        }
+    </style>
 </head>
 <body class="home-page">
     <nav>
@@ -48,7 +75,11 @@
                     <a href="cafes.html" class="secondary-btn">觀看咖啡館展間</a>
                 </div>
             </div>
-            <div class="exhibition-stamp" aria-hidden="true"><span>23.5°N</span><small>CHIAYI</small></div>
+            <div class="exhibition-stamp">
+                <span aria-hidden="true" data-stamp-face>23.5°N</span>
+                <small aria-hidden="true">CHIAYI</small>
+                <button class="stamp-trigger" type="button" aria-label="蓋上出發章" aria-pressed="false"></button>
+            </div>
         </header>
 
         <section class="intro-section">
@@ -105,6 +136,17 @@
     </div>
 </footer>
     <script>
+        const stampTrigger = document.querySelector('.stamp-trigger');
+        stampTrigger?.addEventListener('click', () => {
+            const stamp = stampTrigger.parentElement;
+            const stamped = stampTrigger.getAttribute('aria-pressed') !== 'true';
+            stampTrigger.setAttribute('aria-pressed', String(stamped));
+            stamp.dataset.stamped = String(stamped);
+            stamp.querySelector('[data-stamp-face]').textContent = stamped ? '出發！' : '23.5°N';
+            stamp.classList.remove('stamp-tap');
+            requestAnimationFrame(() => requestAnimationFrame(() => stamp.classList.add('stamp-tap')));
+        });
+
         const mobileMenu = document.querySelector('#mobile-menu');
         const navLinks = document.querySelector('.nav-links');
         const dropdown = document.querySelector('.dropdown');

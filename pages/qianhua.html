@@ -137,6 +137,43 @@
         }
     }
 </style>
+    <style>
+        .visit-note { margin: 16px 0 20px; }
+        .visit-note summary {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            box-sizing: border-box;
+            border: 1px dashed #a84e36;
+            border-radius: 50%;
+            background: #f8f0e2;
+            color: #a84e36;
+            list-style: none;
+            cursor: pointer;
+        }
+        .visit-note summary::-webkit-details-marker { display: none; }
+        .visit-note summary:focus-visible {
+            outline: 2px solid #23483d;
+            outline-offset: 3px;
+        }
+        .visit-note[open] summary { color: #fffaf1; background: #a84e36; }
+        .visit-note__paper {
+            margin-top: 8px;
+            padding: 10px 14px;
+            border-left: 3px solid #a84e36;
+            background: #f8f0e2;
+            color: #302a25;
+            font-size: .95rem;
+        }
+        .visit-note__paper p { margin: 2px 0 0; }
+        @media (prefers-reduced-motion: no-preference) {
+            .visit-note[open] .visit-note__paper { animation: visit-note-unfold 240ms ease-out both; }
+            @keyframes visit-note-unfold {
+                from { transform: translateY(-4px); opacity: .35; }
+            }
+        }
+    </style>
 </head>
 <body>
     <nav>
@@ -208,6 +245,15 @@
         <div style="margin-bottom: 35px;">
             <h3 style="color: #302A25; font-size: 1.25rem; margin-bottom: 15px; border-bottom: 1px dashed #D5A34E; padding-bottom: 8px;">從「阿公的舊鵝寮」到「全村的聯絡站」：打破低消，打造沒有隔閡的交心所</h3>
             <p style="margin-bottom: 15px;">鉛花咖啡工作室的實體店面落腳在鄉村小道間，前身是阿公傳下來的舊鵝寮。怡萱刻意保留了民國70年代傳承至今的紅磚牆，並收集了村裡長輩捐贈的舊生活器物。這讓空間充滿了歷史的痕跡，更鎖住了村落共同的記憶溫度。</p>
+            <details class="visit-note">
+                <summary aria-label="走訪筆記：紅磚" title="走訪筆記：紅磚">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5h19v14h-19zM2.5 12h19M8 5v7m8 0v7"/></svg>
+                </summary>
+                <div class="visit-note__paper">
+                    <strong>走訪筆記｜舊牆，新日常</strong>
+                    <p>這面紅磚牆以前是鵝寮的一部分。改成咖啡館後，怡萱特地留下它。</p>
+                </div>
+            </details>
             <p style="margin-bottom: 15px;">特別的是，這裡是一間<strong>「沒有設低消限制」</strong>的咖啡館。當初剛回鄉時，怡萱原本也習慣待在家裡，直到帶孩子出門，才發現鄉下的長輩其實非常需要一個可以聚會、溝通與交流的場所。</p>
             <p style="margin-bottom: 15px;">「我不希望因為一個低消限制，把村子裡的長輩隔絕在外。這裡不是為了暴利而開的店，我只希望收支打平，讓它成為大家的休憩站。」在這裡，你可以看見長輩們與外地旅人自然流露、互相融合的生活場景。聽著隔壁桌阿公阿嬤開朗的笑聲，這種跨越年齡層的跨世代交流，正是鉛花咖啡最無價、也最 Chill 的日常風景。</p>
         </div>

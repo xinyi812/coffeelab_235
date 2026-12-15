@@ -142,6 +142,43 @@
         }
     }
 </style>
+    <style>
+        .visit-note { margin: 16px 0 20px; }
+        .visit-note summary {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            box-sizing: border-box;
+            border: 1px dashed #a84e36;
+            border-radius: 50%;
+            background: #f8f0e2;
+            color: #a84e36;
+            list-style: none;
+            cursor: pointer;
+        }
+        .visit-note summary::-webkit-details-marker { display: none; }
+        .visit-note summary:focus-visible {
+            outline: 2px solid #23483d;
+            outline-offset: 3px;
+        }
+        .visit-note[open] summary { color: #fffaf1; background: #a84e36; }
+        .visit-note__paper {
+            margin-top: 8px;
+            padding: 10px 14px;
+            border-left: 3px solid #a84e36;
+            background: #f8f0e2;
+            color: #302a25;
+            font-size: .95rem;
+        }
+        .visit-note__paper p { margin: 2px 0 0; }
+        @media (prefers-reduced-motion: no-preference) {
+            .visit-note[open] .visit-note__paper { animation: visit-note-unfold 240ms ease-out both; }
+            @keyframes visit-note-unfold {
+                from { transform: translateY(-4px); opacity: .35; }
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -242,6 +279,15 @@
                     <h3 style="color: #302A25; font-size: 1.25rem; margin-bottom: 15px; border-bottom: 1px dashed #D5A34E; padding-bottom: 8px;">職人的理想生活：用自己喜歡的方式走下去</h3>
                     <p style="margin-bottom: 15px;">從創業初期的經營困難，到如今擁有自己的咖啡工作室，裕森花費多年時間，一步步將理想轉變為日常生活。</p>
                     <p style="margin-bottom: 15px;">現在的他，除了持續研究咖啡、教導學生，也享受著自己喜愛的鄉村生活與老車興趣。他不追求過度的網路宣傳，而是希望專注於眼前的咖啡作品，以及與學生之間的技術交流。</p>
+                    <details class="visit-note">
+                        <summary aria-label="走訪筆記：老車" title="走訪筆記：老車">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16v-4l3-1 3-4h7l4 5h1v4h-2m-4 0H9m-4 0H3M6 11h13"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/></svg>
+                        </summary>
+                        <div class="visit-note__paper">
+                            <strong>走訪筆記｜咖啡之外，還有老車</strong>
+                            <p>裕森咖啡開在車庫二樓。除了研究咖啡和教學生，老車也是老闆一直保留的興趣。</p>
+                        </div>
+                    </details>
                     <p style="margin-bottom: 15px;">裕森咖啡的特色，不只是專業的烘焙技術，更是一位職人對自身選擇的堅持。即使創業的過程並不容易，他仍選擇用自己喜歡的方式，經營一間真正屬於自己的咖啡店。</p>
                 </div>
 
