@@ -3115,28 +3115,6 @@ nav .dropdown-content a { color: var(--ink); }
     pointer-events: none;
 }
 
-/* 頁尾保持兩側連結原位，把收尾字樣放在中央。 */
-footer.site-footer::after {
-    content: "今天走到這裡。";
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: center;
-    display: flex;
-    align-items: center;
-    padding: 3px 0 5px 49px;
-    color: #f2dfbd;
-    font-family: "Kaiti TC", "標楷體", "Noto Serif TC", serif;
-    font-style: italic;
-    letter-spacing: .12em;
-    background:
-        radial-gradient(ellipse at center, transparent 50%, #cfa07980 55%, #cfa07938 64%, transparent 70%) left 1px center / 39px 23px no-repeat,
-        radial-gradient(ellipse at center, transparent 54%, #cfa07950 60%, transparent 69%) left 3px center / 37px 26px no-repeat;
-    pointer-events: none;
-}
-@media (max-width: 600px) {
-    footer.site-footer::after { grid-row: 3; }
-}
-
 /* 只有點擊時才動，減少動態偏好下保留原本的切換功能。 */
 @media (prefers-reduced-motion: no-preference) {
     .exhibition-stamp.stamp-tap::before,
