@@ -45,6 +45,8 @@
     }
 
     .visit-photo-link {
+        position: relative;
+        isolation: isolate;
         display: block;
         aspect-ratio: 3 / 2;
         overflow: hidden;
@@ -62,13 +64,14 @@
     }
 
     .visit-album-controls {
+        position: relative;
         display: flex;
         align-self: center;
         align-items: center;
         justify-content: space-between;
         padding-inline: 8px;
         pointer-events: none;
-        z-index: 1;
+        z-index: 2;
     }
 
     .visit-album-controls button,
@@ -105,6 +108,15 @@
         line-height: 1;
         pointer-events: auto;
     }
+
+    .visit-photo-link > .album-outgoing {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .album-status { grid-row: 3; margin: 0; font-size: .85rem; }
+    .album-status:empty { display: none; }
 
     @media (min-width: 769px) {
         .visit-side-column {
@@ -314,14 +326,14 @@
     <section class="visit-album" id="visit-album" aria-labelledby="visit-album-title">
         <h3 id="visit-album-title">走訪相簿</h3>
 
-        <a class="visit-photo-link" hidden>
-            <img alt="" decoding="async" draggable="false">
-        </a>
+        <a class="visit-photo-link" aria-label="走訪相簿照片"></a>
 
-        <div class="visit-album-controls" hidden>
+        <div class="visit-album-controls">
             <button type="button" data-step="-1" aria-label="上一張">‹</button>
             <button type="button" data-step="1" aria-label="下一張">›</button>
         </div>
+
+        <p class="album-status" role="status"></p>
 
         <dialog class="visit-photo-dialog" aria-label="走訪照片大圖">
             <form method="dialog">
@@ -335,9 +347,7 @@
 <script>
 (() => {
     const album = document.querySelector('#visit-album');
-    const controls = album.querySelector('.visit-album-controls');
     const link = album.querySelector('.visit-photo-link');
-    const image = link.querySelector('img');
     const dialog = album.querySelector('dialog');
     const largeImage = dialog.querySelector('img');
 
@@ -346,94 +356,122 @@
         path: '../img/yusen' + String(i + 1).padStart(2, '0') + '.jpg',
         label: '裕森咖啡走訪照片 ' + (i + 1)
     }));
-    const unavailable = new Set();
-    let request = 0;
-
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let index = -1;
     let playing = !motion.matches && 'IntersectionObserver' in window;
     let visible = false;
     let timer;
     let touchStart;
     let lastSwipe = -Infinity;
 
-    async function show(step) {
-        const currentRequest = ++request;
-        const limit = index < 0 ? photos.length : photos.length - 1;
-        for (let offset = 1; offset <= limit; offset++) {
-            const candidate = (index + step * offset + photos.length) % photos.length;
-            if (unavailable.has(candidate)) continue;
-            const { path, label } = photos[candidate];
-            const loaded = await new Promise(resolve => {
-                const probe = new Image();
-                probe.onload = () => resolve(true);
-                probe.onerror = () => resolve(false);
-                probe.src = path;
-            });
-            if (!loaded) unavailable.add(candidate);
-            if (currentRequest !== request) return;
-            if (!loaded) continue;
+    // 各張照片只保留一個載入請求；重複點擊可重用預載結果。
+    const cache = new Map();
+    const status = album.querySelector('.album-status');
+    let currentImage = link.querySelector('img');
+    let index = -1;
+    let request = 0;
+    let pending = false;
 
-            index = candidate;
-            image.alt = label;
-            image.src = path;
-            link.href = path;
-            link.setAttribute('aria-label', '放大照片：' + label);
-            link.hidden = false;
-            controls.hidden = unavailable.size >= photos.length - 1;
-            return;
-        }
-        if (unavailable.size >= photos.length - 1) {
-            pause();
-            controls.hidden = true;
-            if (index < 0) album.hidden = true;
+    function loadPhoto(candidate) {
+        if (cache.has(candidate)) return cache.get(candidate);
+        const probe = new Image();
+        probe.decoding = 'async';
+        probe.draggable = false;
+        const promise = new Promise(resolve => {
+            const finish = state => {
+                window.clearTimeout(deadline);
+                probe.onload = probe.onerror = null;
+                if (state !== 'ready') cache.delete(candidate);
+                resolve({ state, probe });
+            };
+            const deadline = window.setTimeout(() => finish('slow'), 7000);
+            probe.onload = () => finish('ready');
+            probe.onerror = () => finish('missing');
+        });
+        cache.set(candidate, promise);
+        probe.src = photos[candidate].path;
+        return promise;
+    }
+
+    function preloadNeighbors() {
+        if (!visible || index < 0 || document.hidden) return;
+        for (const step of [-1, 1]) {
+            loadPhoto((index + step + photos.length) % photos.length);
         }
     }
 
-    let shownPhoto = image.complete && image.naturalWidth ? image.currentSrc : '';
-    image.addEventListener('load', () => {
-        const newPhoto = image.currentSrc;
-        const oldPhoto = shownPhoto;
-        shownPhoto = newPhoto;
-        if (motion.matches || !image.animate || oldPhoto === newPhoto) return;
-        image.getAnimations?.().forEach(animation => animation.cancel());
-        link.querySelector('.journal-outgoing')?.remove();
-        if (oldPhoto) {
-            const outgoing = new Image();
-            outgoing.className = 'journal-outgoing';
-            outgoing.alt = '';
-            outgoing.setAttribute('aria-hidden', 'true');
-            outgoing.src = oldPhoto;
-            link.append(outgoing);
-            const exit = outgoing.animate([
-                { transform: 'translateX(0)', opacity: 1 },
-                { transform: 'translateX(-16%) rotate(-2deg)', opacity: 0 }
-            ], { duration: 260, easing: 'ease-in', fill: 'forwards' });
-            exit.finished.then(() => outgoing.remove(), () => outgoing.remove());
+    async function show(step, manual = false) {
+        const token = ++request;
+        const start = index < 0 ? (step === 1 ? -1 : 0) : index;
+        pending = true;
+        if (manual || index < 0) status.textContent = '照片載入中…';
+        try {
+            const limit = index < 0 ? photos.length : photos.length - 1;
+            for (let offset = 1; offset <= limit; offset++) {
+                const candidate = (start + step * offset + photos.length) % photos.length;
+                const { state, probe } = await loadPhoto(candidate);
+                if (request !== token) return;
+                if (state === 'missing') continue;
+                if (state === 'slow') {
+                    status.textContent = '照片載入較慢，可以再按一次重試。';
+                    return;
+                }
+
+                const { path, label } = photos[candidate];
+                const previous = currentImage;
+                link.querySelector('.album-outgoing')?.remove();
+                probe.classList.remove('album-outgoing');
+                probe.alt = label;
+                probe.removeAttribute('aria-hidden');
+                probe.getAnimations?.().forEach(animation => animation.cancel());
+                link.replaceChildren(probe);
+                currentImage = probe;
+                index = candidate;
+                link.href = path;
+                link.setAttribute('aria-label', '放大照片：' + label);
+                status.textContent = '';
+                if (previous && previous !== probe && !motion.matches && probe.animate) {
+                    // 用快照做退場，不把快取中的原圖搬來搬去。
+                    const outgoing = previous.cloneNode(false);
+                    outgoing.className = 'album-outgoing';
+                    outgoing.alt = '';
+                    outgoing.setAttribute('aria-hidden', 'true');
+                    link.append(outgoing);
+                    const exit = outgoing.animate([
+                        { transform: 'translateX(0)', opacity: 1 },
+                        { transform: 'translateX(' + (-step * 15) + '%)', opacity: 0 }
+                    ], { duration: 220, fill: 'forwards' });
+                    exit.finished.then(() => outgoing.remove(), () => outgoing.remove());
+                    probe.animate([
+                        { transform: 'translateX(' + (step * 6) + '%)', opacity: .65 },
+                        { transform: 'translateX(0)', opacity: 1 }
+                    ], 280);
+                }
+                preloadNeighbors();
+                return;
+            }
+            status.textContent = index < 0 ? '照片暫時無法顯示，請稍後重試。' : '暫時沒有其他可顯示的照片。';
+        } finally {
+            if (request === token) pending = false;
         }
-        image.animate([
-            { transform: 'translateX(6%)', opacity: .58 },
-            { transform: 'translateX(0)', opacity: 1 }
-        ], { duration: 320, easing: 'ease-out' });
-    });
+    }
 
     function syncPlayback() {
         window.clearInterval(timer);
-
-        if (index >= 0 && playing && visible && !document.hidden) {
-            timer = window.setInterval(() => show(1), 5000);
+        if (playing && visible && !document.hidden) {
+            timer = window.setInterval(() => {
+                if (index >= 0 && !pending) show(1);
+            }, 5000);
         }
     }
 
     const pause = () => {
         playing = false;
-        request++;
         syncPlayback();
     };
 
     function manualStep(step) {
         pause();
-        show(step);
+        show(step, true);
     }
 
     album.querySelectorAll('[data-step]').forEach(button => {
@@ -472,11 +510,12 @@
             return;
         }
 
+        if (!currentImage) { event.preventDefault(); return; }
         pause();
         if (typeof dialog.showModal !== 'function') return;
 
         event.preventDefault();
-        largeImage.alt = image.alt;
+        largeImage.alt = currentImage.alt;
         largeImage.src = link.href;
         dialog.showModal();
     });
@@ -485,13 +524,15 @@
         new IntersectionObserver(([entry]) => {
             visible = entry.intersectionRatio >= .35;
             syncPlayback();
+            preloadNeighbors();
         }, { threshold: .35 }).observe(link);
     } else {
         visible = true;
     }
 
     document.addEventListener('visibilitychange', syncPlayback);
-    show(1).then(syncPlayback);
+    show(1);
+    syncPlayback();
 })();
 </script>
 
