@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="走進嘉義民雄的慢靈魂咖啡，閱讀黑膠音樂、自家烘焙與小鎮慢生活交織而成的職人故事。">
+    <title>慢靈魂咖啡 | 23.5°N 的回甘</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+    <script src="../transition.js" defer></script>
+    <script src="../guide.js" defer></script>
+    <style>
+    .visit-side-column {
+        flex: 1;
+        min-width: 0;
+        align-self: flex-start;
+    }
+
+    .visit-album {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 12px;
+        margin-top: 20px;
+        padding: 20px;
+        background: #fff;
+        color: #302A25;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, .05);
+    }
+
+    .visit-album h3 {
+        grid-row: 1;
+        margin: 0;
+    }
+
+    .visit-photo-link,
+    .visit-album-controls {
+        grid-row: 2;
+        grid-column: 1;
+    }
+
+    #visit-album[hidden],
+    #visit-album [hidden] {
+        display: none;
+    }
+
+    .visit-photo-link {
+        display: block;
+        aspect-ratio: 3 / 2;
+        overflow: hidden;
+        border-radius: 10px;
+        background: #F2E7D3;
+        touch-action: pan-y pinch-zoom;
+        cursor: zoom-in;
+    }
+
+    .visit-photo-link img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .visit-album-controls {
+        display: flex;
+        align-self: center;
+        align-items: center;
+        justify-content: space-between;
+        padding-inline: 8px;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .visit-album-controls button,
+    .visit-photo-dialog button {
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        min-height: 44px;
+        min-width: 44px;
+        background: #23483D;
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .visit-photo-dialog {
+        width: min(92vw, 960px);
+        max-width: 92vw;
+        max-height: 92vh;
+        box-sizing: border-box;
+        padding: 12px;
+        border: 0;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .visit-album-controls button {
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border-radius: 50%;
+        background: rgba(48, 42, 37, .75);
+        font-size: 1.5rem;
+        line-height: 1;
+        pointer-events: auto;
+    }
+
+    @media (min-width: 769px) {
+        .visit-side-column {
+            position: sticky;
+            top: 100px;
+        }
+    }
+
+    .visit-photo-dialog::backdrop {
+        background: rgba(0, 0, 0, .75);
+    }
+
+    .visit-photo-dialog button {
+        display: block;
+        margin: 0 0 10px auto;
+    }
+
+    .visit-photo-dialog img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 75vh;
+        margin: auto;
+    }
+
+    @media (max-width: 768px) {
+        .visit-shop-layout {
+            flex-direction: column;
+        }
+
+        .visit-shop-layout > .shop-content,
+        .visit-side-column {
+            width: 100%;
+        }
+    }
+</style>
+    <style>
+        .visit-note { margin: 16px 0 20px; }
+        .visit-note summary {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            box-sizing: border-box;
+            border: 1px dashed #a84e36;
+            border-radius: 50%;
+            background: #f8f0e2;
+            color: #a84e36;
+            list-style: none;
+            cursor: pointer;
+        }
+        .visit-note summary::-webkit-details-marker { display: none; }
+        .visit-note summary:focus-visible {
+            outline: 2px solid #23483d;
+            outline-offset: 3px;
+        }
+        .visit-note[open] summary { color: #fffaf1; background: #a84e36; }
+        .visit-note__paper {
+            margin-top: 8px;
+            padding: 10px 14px;
+            border-left: 3px solid #a84e36;
+            background: #f8f0e2;
+            color: #302a25;
+            font-size: .95rem;
+        }
+        .visit-note__paper p { margin: 2px 0 0; }
+        @media (prefers-reduced-motion: no-preference) {
+            .visit-note[open] .visit-note__paper { animation: visit-note-unfold 240ms ease-out both; }
+            @keyframes visit-note-unfold {
+                from { transform: translateY(-4px); opacity: .35; }
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="../index.html" class="logo">
+            <img src="../img/logo.png" alt="Logo" class="logo-img">
+            23.5°N 的回甘
+        </a>
+
+        <div class="menu-toggle" id="mobile-menu">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="../index.html">首頁</a></li>
+            <li><a href="game.html">走訪旅程</a></li>
+            <li class="dropdown">
+                <a href="../cafes.html" class="dropbtn active">咖啡館故事 ▾</a>
+                <div class="dropdown-content">
+                    <a href="qianhua.html">鉛花咖啡</a>
+                    <a href="yusen.html">裕森咖啡</a>
+                    <a href="slowsoul.html">慢靈魂咖啡</a>
+                    
+                </div>
+            </li>
+            <li><a href="beans.html">咖啡小學堂</a></li>
+            <li><a href="about.html">關於我們</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero shop-hero" style="background-image: url('../img/slowsoul-cover.jpg');">
+        <div class="hero-content">
+            <h1>慢靈魂咖啡 Slow Soul</h1>
+            <p style="text-shadow: 0px 0px 5px rgba(255, 255, 255, 0.8), 1px 1px 2px rgba(255, 255, 255, 1);">在黑膠與咖啡香之間，找回生活原有的節奏。</p>
+        </div>
+    </header>
+
+  <section class="container">
+    <div class="full-width-quote" style="background: #fff; padding: 20px; border-radius: 15px; border-left: 8px solid #302A25; margin: -50px auto 40px; position: relative; z-index: 10; box-shadow: 0 10px 30px rgba(0,0,0,0.05); max-width: 900px;">
+        <p style="font-size: 1.25rem; line-height: 1.8; color: #63594E; text-align: center;">
+            <i>「比起追求完美，更重要的是享受當下。」 —— 慢靈魂咖啡</i>
+        </p>
+    </div>
+
+    <div class="shop-container visit-shop-layout" style="display: flex; gap: 40px; align-items: flex-start;">
+
+        <div class="shop-content" style="flex: 2;">
+            <h2 style="color: #302A25; margin-bottom: 25px; border-bottom: 2px solid #A84E36; padding-bottom: 10px;">職人專訪</h2>
+
+            <div style="text-align: justify; line-height: 1.9; color: #302A25; font-size: 1rem;">
+
+                <div style="background: #fff; padding: 25px; border-left: 4px solid #302A25; border-radius: 0 8px 8px 0; margin-bottom: 35px; box-shadow: 0 4px 15px rgba(0,0,0,0.02); color: #63594E;">
+                    在嘉義民雄的小鎮街道上，有一間伴隨著爵士樂與咖啡香的咖啡館。木質吧台、黑膠唱片、老式音響與復古咖啡機，構成了「慢靈魂 Slow Soul Coffee」獨有的空間樣貌。老闆李佳晉將自己對音樂與咖啡的熱愛融入日常經營，讓這裡成為在地居民與音樂愛好者相聚的地方。這是一篇關於「熱愛」、「分享」與「慢生活」的職人故事。
+                </div>
+
+                <div style="margin-bottom: 35px;">
+                    <h3 style="color: #302A25; font-size: 1.25rem; margin-top: 0; margin-bottom: 15px; border-bottom: 1px dashed #D5A34E; padding-bottom: 8px;">以音樂為名：找到屬於自己的生活節奏</h3>
+                    <p style="margin-bottom: 15px;">「慢靈魂 Slow Soul」的店名源自吉他的一種節奏型態，也反映了老闆佳晉對音樂的喜愛，以及他所嚮往的生活步調。</p>
+                    <p style="margin-bottom: 15px;">在開設咖啡館之前，佳晉曾花費四年的時間，跟隨臺南的咖啡機維修師傅學習。那段期間沒有薪水，他便利用晚上的時間教授吉他與駐唱，維持自己的生活。</p>
+                    <p style="margin-bottom: 15px;">從音樂演奏到咖啡技術，兩項看似不同的興趣，逐漸成為他生活中不可或缺的一部分。2017 年，佳晉創立了慢靈魂咖啡，將多年累積的經驗與個人喜好融入店內，開始建立屬於自己的咖啡品牌。</p>
+                </div>
+
+                <div style="margin-bottom: 35px;">
+                    <h3 style="color: #302A25; font-size: 1.25rem; margin-bottom: 15px; border-bottom: 1px dashed #D5A34E; padding-bottom: 8px;">從一臺老唱機開始：咖啡與黑膠的相遇</h3>
+                    <p style="margin-bottom: 15px;">創立初期的慢靈魂主要以外帶咖啡為主，直到一臺 1968 年出廠的 VICTOR SRP-B40 黑膠唱片機出現，才逐漸改變了咖啡館的樣貌。</p>
+                    <p style="margin-bottom: 15px;">這臺唱機原本的主人已經離世，家人希望能找到願意繼續使用它的人。佳晉接手後，開始接觸黑膠唱片，也慢慢累積自己的音樂收藏。</p>
+                    <p style="margin-bottom: 15px;">隨著唱片與音響設備越來越多，他重新規劃店內空間，設置專門聆聽音樂的區域，讓客人除了品嚐咖啡，也能坐下來欣賞不同年代的音樂。</p>
+                    <p style="margin-bottom: 15px;">店內的黑膠唱片、卡帶、老式收音機與音響設備，都是佳晉多年來陸續收藏的物件。這些老物件並非單純的裝飾，而是仍然參與著咖啡館的日常，讓過去的聲音得以在現在繼續播放。</p>
+                    <details class="visit-note">
+                        <summary aria-label="走訪筆記：黑膠" title="走訪筆記：黑膠">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M6.5 12A5.5 5.5 0 0 1 12 6.5m5.5 5.5a5.5 5.5 0 0 1-5.5 5.5"/></svg>
+                        </summary>
+                        <div class="visit-note__paper">
+                            <strong>走訪筆記｜一張唱片，讓客人坐了下來</strong>
+                            <p>原本以外帶為主的慢靈魂，從接手一臺 1968 年的唱機開始，慢慢有了能坐下來聽音樂的角落。</p>
+                        </div>
+                    </details>
+                </div>
+
+                <div style="margin-bottom: 35px;">
+                    <h3 style="color: #302A25; font-size: 1.25rem; margin-bottom: 15px; border-bottom: 1px dashed #D5A34E; padding-bottom: 8px;">用咖啡與音樂交朋友：民雄小鎮的人情味</h3>
+                    <p style="margin-bottom: 15px;">慢靈魂的空間帶有日式喫茶店的懷舊氛圍。木質裝潢、復古杯具與各式咖啡器材，搭配店內播放的爵士樂，呈現出自在而具有個人特色的空間。</p>
+                    <p style="margin-bottom: 15px;">對佳晉而言，咖啡館不只是提供飲品的地方，也是人與人之間交流的場所。熟客們坐在吧台旁喝咖啡、聊生活，音樂愛好者則因為共同的興趣聚在一起，分享收藏與聆聽經驗。</p>
+                    <p style="margin-bottom: 15px;">曾經有位客人希望店內的音樂能夠小聲一些，方便自己讀書，但佳晉仍選擇維持原本的播放方式。對慢靈魂而言，音樂並不是可有可無的背景，而是這間咖啡館的重要特色。</p>
+                    <p style="margin-bottom: 15px;">比起迎合每一位客人的需求，佳晉更希望保留自己喜歡的空間樣貌，讓擁有相同興趣的人在這裡自然相遇。</p>
+                </div>
+
+                <div style="margin-bottom: 35px;">
+                    <h3 style="color: #302A25; font-size: 1.25rem; margin-bottom: 15px; border-bottom: 1px dashed #D5A34E; padding-bottom: 8px;">從咖啡豆到小鎮風味：把民雄的特色融入咖啡</h3>
+                    <p style="margin-bottom: 15px;">除了音樂，佳晉對咖啡烘焙也有自己的想法。店內使用的咖啡豆由他親自烘焙，透過不同產區的豆子與配方搭配，呈現多元的咖啡風味。</p>
+                    <p style="margin-bottom: 15px;">其中，曾推出的季節限定配方「民雄香」，便是一款具有地方特色的咖啡。</p>
+                    <p style="margin-bottom: 15px;"><strong style="color: #A84E36;">🍍 民雄香配方豆：</strong>結合哥斯大黎加與肯亞的咖啡豆，透過烘焙與風味搭配，呈現類似鳳梨的香氣，呼應民雄的鳳梨產業特色。</p>
+                    <p style="margin-bottom: 15px;"><strong style="color: #A84E36;">☕ 自家烘焙咖啡：</strong>透過單品豆與不同配方，讓客人接觸更多元的咖啡風味。</p>
+                    <p style="margin-bottom: 15px;"><strong style="color: #A84E36;">🍮 手作甜點：</strong>搭配由妻子阿珍製作的檸檬塔、手工焦糖布丁等甜點，為咖啡時光增添不同層次的味道。</p>
+                    <p style="margin-bottom: 15px;">透過咖啡與甜點，慢靈魂將職人的個人喜好與地方生活連結在一起，讓咖啡成為認識民雄小鎮的另一種方式。</p>
+                </div>
+
+                <div style="margin-bottom: 45px;">
+                    <h3 style="color: #302A25; font-size: 1.25rem; margin-bottom: 15px; border-bottom: 1px dashed #D5A34E; padding-bottom: 8px;">職人的生活哲學：比起追求完美，更重要的是享受當下</h3>
+                    <p style="margin-bottom: 15px;">在接觸黑膠與音響收藏的過程中，佳晉也曾深入研究不同器材之間的差異。然而，隨著經驗累積，他逐漸體會到，如果過度追求設備與音質，反而可能忽略聆聽音樂最初的樂趣。</p>
+                    <p style="margin-bottom: 15px;">咖啡也是如此。除了技術與風味，更重要的是人們能夠找到自己喜歡的方式，享受一杯咖啡帶來的片刻放鬆。</p>
+                    <p style="margin-bottom: 15px;">慢靈魂將佳晉的興趣、專業與生活態度集中在同一個空間裡。不論是播放一張收藏多年的唱片，或是沖煮一杯親自烘焙的咖啡，都是他與客人分享生活的方式。</p>
+                </div>
+
+                <div style="background: #F8F0E2; padding: 30px; border-radius: 8px; text-align: center; border: 1px solid #D5A34E; margin-top: 40px;">
+                    <h4 style="color: #302A25; font-size: 1.15rem; margin-top: 0; margin-bottom: 10px;">☕ 誠摯邀請你，來聽聽小鎮的慢節奏</h4>
+                    <p style="font-size: 0.95rem; color: #63594E; margin-bottom: 0; line-height: 1.8;">
+                        慢靈魂不只是一間咖啡館，更是一個透過咖啡與音樂串起人們日常的空間。如果有機會來到嘉義民雄，不妨走進慢靈魂，點一杯手沖咖啡，聽著黑膠唱片緩緩播放，欣賞空間裡不同年代的收藏。暫時放下忙碌的生活，在咖啡香與爵士樂之間，找到屬於自己的生活節奏，感受民雄小鎮獨有的回甘。
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="visit-side-column">
+        <div class="shop-sidebar" style="width: 100%; box-sizing: border-box; background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); position: static;">
+            <h3 style="margin-bottom: 15px;">店家資訊</h3>
+            <p><strong>📍 地址：</strong> 621嘉義縣民雄鄉復興路93號</p>
+            <p><strong>⏰ 營業時間：</strong> 12:00 - 19:00（固定週二、三公休）</p>
+            <p><strong>☕ 推薦飲品：</strong> 職人手沖、冰滴咖啡</p>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #D5A34E;">
+            <a href="https://www.instagram.com/slowsoulcoffee?utm_source=ig_web_button_share_sheet&amp;igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" style="color: #302A25; text-decoration: none; font-weight: bold;">Instagram 🔗</a>
+        </div>
+
+    <section class="visit-album" id="visit-album" aria-labelledby="visit-album-title">
+        <h3 id="visit-album-title">走訪相簿</h3>
+
+        <a class="visit-photo-link" hidden>
+            <img alt="" decoding="async" draggable="false">
+        </a>
+
+        <div class="visit-album-controls" hidden>
+            <button type="button" data-step="-1" aria-label="上一張">‹</button>
+            <button type="button" data-step="1" aria-label="下一張">›</button>
+        </div>
+
+        <dialog class="visit-photo-dialog" aria-label="走訪照片大圖">
+            <form method="dialog">
+                <button autofocus>關閉</button>
+            </form>
+            <img alt="">
+        </dialog>
+    </section>
+        </div>
+
+<script>
+(() => {
+    const album = document.querySelector('#visit-album');
+    const controls = album.querySelector('.visit-album-controls');
+    const link = album.querySelector('.visit-photo-link');
+    const image = link.querySelector('img');
+    const dialog = album.querySelector('dialog');
+    const largeImage = dialog.querySelector('img');
+
+    // 相簿只使用 img 資料夾裡依序編號的走訪照片。
+    const photos = Array.from({ length: 6 }, (_, i) => ({
+        path: '../img/slowsoul' + String(i + 1).padStart(2, '0') + '.jpg',
+        label: '慢靈魂咖啡走訪照片 ' + (i + 1)
+    }));
+    const unavailable = new Set();
+    let request = 0;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = -1;
+    let playing = !motion.matches && 'IntersectionObserver' in window;
+    let visible = false;
+    let timer;
+    let touchStart;
+    let lastSwipe = -Infinity;
+
+    async function show(step) {
+        const currentRequest = ++request;
+        const limit = index < 0 ? photos.length : photos.length - 1;
+        for (let offset = 1; offset <= limit; offset++) {
+            const candidate = (index + step * offset + photos.length) % photos.length;
+            if (unavailable.has(candidate)) continue;
+            const { path, label } = photos[candidate];
+            const loaded = await new Promise(resolve => {
+                const probe = new Image();
+                probe.onload = () => resolve(true);
+                probe.onerror = () => resolve(false);
+                probe.src = path;
+            });
+            if (!loaded) unavailable.add(candidate);
+            if (currentRequest !== request) return;
+            if (!loaded) continue;
+
+            index = candidate;
+            image.alt = label;
+            image.src = path;
+            link.href = path;
+            link.setAttribute('aria-label', '放大照片：' + label);
+            link.hidden = false;
+            controls.hidden = unavailable.size >= photos.length - 1;
+            return;
+        }
+        if (unavailable.size >= photos.length - 1) {
+            pause();
+            controls.hidden = true;
+            if (index < 0) album.hidden = true;
+        }
+    }
+
+    image.addEventListener('load', () => {
+        if (!motion.matches) {
+            image.getAnimations?.().forEach(animation => animation.cancel());
+            image.animate?.([{ opacity: .45 }, { opacity: 1 }], 260);
+        }
+    });
+
+    function syncPlayback() {
+        window.clearInterval(timer);
+
+        if (index >= 0 && playing && visible && !document.hidden) {
+            timer = window.setInterval(() => show(1), 5000);
+        }
+    }
+
+    const pause = () => {
+        playing = false;
+        request++;
+        syncPlayback();
+    };
+
+    function manualStep(step) {
+        pause();
+        show(step);
+    }
+
+    album.querySelectorAll('[data-step]').forEach(button => {
+        button.addEventListener('click', () => manualStep(Number(button.dataset.step)));
+    });
+
+    link.addEventListener('touchstart', event => {
+        const point = event.touches[0];
+        touchStart = event.touches.length === 1
+            ? { x: point.clientX, y: point.clientY }
+            : null;
+    }, { passive: true });
+
+    link.addEventListener('touchcancel', () => {
+        touchStart = null;
+    });
+
+    link.addEventListener('touchend', event => {
+        const start = touchStart;
+        touchStart = null;
+        if (!start || event.touches.length) return;
+
+        const point = event.changedTouches[0];
+        const dx = point.clientX - start.x;
+        const dy = point.clientY - start.y;
+
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            lastSwipe = performance.now();
+            manualStep(dx < 0 ? 1 : -1);
+        }
+    }, { passive: true });
+
+    link.addEventListener('click', event => {
+        if (event.detail && performance.now() - lastSwipe < 400) {
+            event.preventDefault();
+            return;
+        }
+
+        pause();
+        if (typeof dialog.showModal !== 'function') return;
+
+        event.preventDefault();
+        largeImage.alt = image.alt;
+        largeImage.src = link.href;
+        dialog.showModal();
+    });
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+            visible = entry.intersectionRatio >= .35;
+            syncPlayback();
+        }, { threshold: .35 }).observe(link);
+    } else {
+        visible = true;
+    }
+
+    document.addEventListener('visibilitychange', syncPlayback);
+    show(1).then(syncPlayback);
+})();
+</script>
+
+    </div>
+    
+</section>
+
+    <footer class="site-footer">
+    <div class="footer-empty" aria-hidden="true"></div>
+
+    <p class="footer-copyright">
+        © 2026 23.5°N 的回甘
+    </p>
+
+    <div class="footer-actions">
+        <p>嘉義咖啡館的在地故事</p>
+
+        <a
+            class="footer-feedback-link"
+            href="feedback.html"
+        >
+            留下觀展留言 →
+        </a>
+    </div>
+</footer>
+
+   <script>
+    /* =========================================
+       1. 手機版導覽列與下拉控制 (最新優化版)
+       ========================================= */
+    const mobileMenu = document.querySelector('#mobile-menu');
+    const navLinks = document.querySelector('.nav-links');
+    const dropdown = document.querySelector('.dropdown');
+    const dropbtn = document.querySelector('.dropbtn'); // 🌟 補上關鍵的變數宣告
+
+    if (mobileMenu) {
+        // 點擊漢堡按鈕：切換側邊欄開關
+        mobileMenu.addEventListener('click', function() {
+            this.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+    }
+
+    // 🌟 核心控制：手機版第一次點擊展開選單，選單展開時第二次點擊跳轉
+    if (dropdown && dropbtn) {
+        dropbtn.addEventListener('click', function(e) {
+            // 當螢幕小於等於 768px (手機版) 時才介入
+            if (window.innerWidth <= 768) {
+
+                // 如果灰色盒子還沒被展開 (沒有 show 類別)
+                if (!dropdown.classList.contains('show')) {
+                    e.preventDefault();  /* 🛑 攔截 A 標籤的第一次跳轉 */
+                    e.stopPropagation(); /* 🛑 阻止點擊事件干擾到外層 */
+                    dropdown.classList.add('show'); /* 展開灰色選單 */
+                }
+                // 💡 如果已經有了 show，代表這是第二次點擊，
+                // 程式就不會進到這個判斷式，自然能順利跳轉到 cafes.html！
+
+            }
+        });
+    }
+
+    if (navLinks && mobileMenu) {
+        // 點擊選單外部或連結後自動關閉側邊欄
+        navLinks.addEventListener('click', function(e) {
+            // 如果點擊的是「職人咖啡廳」大標題本體，直接返回，不要關閉側邊欄
+            if (e.target.classList.contains('dropbtn')) return;
+
+            // 點選其他正常連結或子店家時，自動收起漢堡選單與灰色盒子
+            if (mobileMenu.classList.contains('active')) {
+                mobileMenu.classList.remove('active');
+                navLinks.classList.remove('active');
+                if (dropdown) dropdown.classList.remove('show'); // 讓選單狀態歸位
+            }
+        });
+    }
+
+    /* =========================================
+       2. Modal 控制 (完美保留原功能)
+       ========================================= */
+    function openModal(id) {
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.style.display = "block";
+            document.body.style.overflow = "hidden"; // 禁止背景滾動
+        }
+    }
+
+    function closeModal(id, event) {
+        if (event) event.stopPropagation(); // 阻止點擊 X 時觸發到底層卡片
+        const modal = document.getElementById(id);
+        if (modal) {
+            modal.style.display = "none";
+            document.body.style.overflow = "auto"; // 恢復背景滾動
+        }
+    }
+
+    // 點擊彈窗半透明背景處：自動關閉
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.style.display = "none";
+            document.body.style.overflow = "auto";
+        }
+    }
+</script>
+</body>
+</html>
