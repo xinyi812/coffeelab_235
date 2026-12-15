@@ -71,6 +71,8 @@
         .pm-result { max-width: 760px; margin: 28px auto 0; padding: clamp(20px,4vw,40px); text-align: center; background: radial-gradient(ellipse at 50% 22%, #355e50, #24483d 72%); color: #fff9ed; }
         .pm-result h3 { width: fit-content; margin: 0 auto 16px; color: inherit; }
         .pm-result .pm-actions { justify-content: center; }
+        .pm-story-link { display: inline-flex; align-items: center; background: #f2d9a9; text-decoration: none; }
+        .pm-story-link:hover { text-decoration: underline; }
         .pm-print { margin: 0 auto; max-width: 480px; background: #fff9ed; color: #302a25; padding: clamp(8px, 1.7vw, 15px); box-shadow: 0 7px 17px #11261b66; }
         .pm-print canvas { width: 100%; height: auto; display: block; }
         .pm-print figcaption { padding: 10px 5px 4px; }
@@ -209,7 +211,10 @@
                         <canvas width="640" height="480" role="img"></canvas>
                         <figcaption><strong id="pm-print-title"></strong><span id="pm-print-caption"></span></figcaption>
                     </figure>
-                    <div class="pm-actions"><button id="pm-retake" class="pm-button" type="button">重新取景</button></div>
+                    <div class="pm-actions">
+                        <a id="pm-story-link" class="pm-button pm-story-link" href="pages/qianhua.html">閱讀照片背後的故事 →</a>
+                        <button id="pm-retake" class="pm-button" type="button">重新取景</button>
+                    </div>
                 </section>
                 <noscript><p>這段拍攝體驗需要 JavaScript。你也可以直接<a href="pages/qianhua.html">閱讀鉛花咖啡的故事</a>。</p></noscript>
             </div>
@@ -276,10 +281,11 @@
             const cameraState = mission.querySelector('#pm-camera-state');
             const result = mission.querySelector('.pm-result');
             const canvas = result.querySelector('canvas');
+            const storyLink = result.querySelector('#pm-story-link');
             const status = mission.querySelector('#pm-status');
             const views = {
-                brick: { name: '留下來的紅磚牆', story: '這裡原本是阿公留下的鵝寮。改成咖啡館後，舊紅磚沒有拆掉，留在店門旁，讓過去仍然看得見。', title: '舊牆，新日常', caption: '鉛花咖啡｜從舊鵝寮留下來的紅磚。', area: [.18, .47, .46] },
-                door: { name: '從冰磚走到店門口', story: '鉛花最初是靠咖啡冰磚起家的。冰磚曾把咖啡寄到客人手上；後來有了這間工作室，大家也有地方坐下來喝一杯。', title: '從冰磚到一間店', caption: '鉛花咖啡｜從寄送咖啡冰磚，到有一扇能推開的店門。', area: [.50, .39, .38] }
+                brick: { name: '留下來的紅磚牆', story: '這裡原本是阿公留下的鵝寮。改成咖啡館後，舊紅磚沒有拆掉，留在店門旁，讓過去仍然看得見。', title: '舊牆，新日常', caption: '咖啡館開進來之後，這面紅磚牆留了下來。', storyAnchor: 'red-brick-story', storyLabel: '看看這面牆以前是什麼 →', area: [.18, .47, .46] },
+                door: { name: '從冰磚走到店門口', story: '鉛花最初是靠咖啡冰磚起家的。冰磚曾把咖啡寄到客人手上；後來有了這間工作室，大家也有地方坐下來喝一杯。', title: '從冰磚到店門口', caption: '在有這扇門以前，鉛花是用咖啡冰磚把咖啡送到客人手上。', storyAnchor: 'coffee-ice-story', storyLabel: '從冰磚讀起，看看鉛花怎麼開店 →', area: [.50, .39, .38] }
             };
             let selected = '';
             const imageReady = () => photo.complete && photo.naturalWidth > 0;
@@ -323,6 +329,8 @@
                 canvas.setAttribute('aria-label', '取景照片：' + view.name);
                 mission.querySelector('#pm-print-title').textContent = view.title;
                 mission.querySelector('#pm-print-caption').textContent = view.caption;
+                storyLink.href = 'pages/qianhua.html#' + view.storyAnchor;
+                storyLink.textContent = view.storyLabel;
                 result.hidden = false;
                 result.classList.remove('is-new');
                 void result.offsetWidth;
