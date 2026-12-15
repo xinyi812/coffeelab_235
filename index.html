@@ -37,16 +37,26 @@
         }
     </style>
     <style>
-        .photo-mission { background: #f6eddf; padding: clamp(32px, 6vw, 84px) 5%; color: #302a25; }
+        .photo-mission { background: #f6eddf; padding: clamp(32px, 6vw, 84px) 5%; color: #302a25; scroll-margin-top: 88px; }
         .photo-mission [hidden] { display: none !important; }
         .pm-inner { max-width: 1060px; margin: auto; }
         .pm-intro { margin: 0 0 24px; }
-        .pm-hero-link { display: inline-block; margin-top: 14px; color: inherit; font-weight: 800; text-underline-offset: .24em; }
         .pm-kicker { color: #8b4437; font-weight: 900; letter-spacing: .14em; font-size: .82rem; }
         .pm-title { font-size: clamp(1.65rem, 4vw, 2.7rem); margin: .25em 0; }
         .pm-board { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 32px); align-items: start; }
-        .pm-scene { position: relative; aspect-ratio: 4 / 3; background: #254537; overflow: hidden; isolation: isolate; border: 3px solid #254537; }
+        .pm-camera { min-width: 0; border-radius: 18px; border: 1px solid #202723; background: #27352f; overflow: hidden; color: #fff7e8; box-shadow: 0 7px 0 #18211d, 0 13px 24px #302a2520; }
+        .pm-camera-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px clamp(12px, 3vw, 20px); border-bottom: 2px solid #19231e; background: linear-gradient(#efdfc4, #ccb293); color: #302a25; font-size: .78rem; font-weight: 900; letter-spacing: .09em; }
+        .pm-camera-top::after { content: ""; width: 30px; height: 10px; border-radius: 3px; background: repeating-linear-gradient(90deg, #3a4039 0 2px, #6b7164 2px 4px); box-shadow: 0 1px 1px #302a2560; }
+        .pm-camera-body { display: grid; grid-template-columns: minmax(0, 1fr) 76px; align-items: center; gap: 10px; padding: 11px; }
+        .pm-scene { position: relative; aspect-ratio: 4 / 3; background: #192922; overflow: hidden; isolation: isolate; border: 2px solid #111b17; border-radius: 7px; }
         .pm-scene img { display: block; width: 100%; height: 100%; object-fit: contain; }
+        .pm-camera-grip { display: grid; justify-items: center; gap: 8px; }
+        .pm-camera-grip small { font-weight: 800; letter-spacing: .15em; font-size: .76rem; }
+        .pm-shutter { appearance: none; width: 57px; height: 57px; padding: 0; border-radius: 50%; border: 4px solid #e8d5b6; background: radial-gradient(circle at 36% 28%, #986150, #784534 72%); box-shadow: inset 0 0 0 2px #694032, 0 4px 0 #101914; cursor: pointer; }
+        .pm-shutter:not(:disabled):hover { background: radial-gradient(circle at 36% 28%, #b9775e, #894b3a 72%); }
+        .pm-shutter:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #694032, 0 2px 0 #101914; }
+        .pm-shutter:disabled { cursor: default; opacity: .58; }
+        .pm-camera-state { min-height: 1.4em; margin: 0; padding: 0 12px 10px; color: #e9dbc2; font-size: .8rem; text-align: center; }
         .pm-frame { position: absolute; box-shadow: 0 0 0 100vmax #13271c58; outline: 2px dashed #fff2d1; pointer-events: none; }
         .pm-pin { position: absolute; z-index: 1; transform: translate(-50%,-50%); min-width: 44px; min-height: 44px; border: 2px solid #fff6e6; border-radius: 50%; background: #24483d; color: white; box-shadow: 0 2px 6px #15161285; }
         .pm-pin[aria-pressed="true"] { background: #f6db9f; color: #302a25; border-color: #825043; }
@@ -57,16 +67,20 @@
         .pm-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
         .pm-button, .pm-pin { cursor: pointer; font: inherit; font-weight: 800; }
         .pm-button { min-height: 44px; padding: .45rem .75rem; color: #24483d; background: #fff9ed; border: 1px solid #24483d; text-align: center; }
-        .pm-button[aria-pressed="true"], .pm-primary { background: #24483d; color: #fff9ed; }
-        .pm-button:disabled { opacity: .55; cursor: default; }
+        .pm-button[aria-pressed="true"] { background: #24483d; color: #fff9ed; }
         .photo-mission :focus-visible { outline: 3px solid #a2543f; outline-offset: 4px; }
-        .pm-result { margin-top: 23px; padding: clamp(16px,3vw,26px); background: #24483d; color: #fff9ed; }
-        .pm-result h3 { margin: 0 0 12px; color: inherit; }
-        .pm-print { margin: 0; max-width: 410px; background: #fff9ed; color: #302a25; padding: 10px; box-shadow: 0 4px 12px #11261b66; }
+        .pm-result { max-width: 760px; margin: 28px auto 0; padding: clamp(20px,4vw,40px); text-align: center; background: radial-gradient(ellipse at 50% 22%, #355e50, #24483d 72%); color: #fff9ed; }
+        .pm-result h3 { width: fit-content; margin: 0 auto 16px; color: inherit; }
+        .pm-result .pm-actions { justify-content: center; }
+        .pm-print { margin: 0 auto; max-width: 480px; background: #fff9ed; color: #302a25; padding: clamp(8px, 1.7vw, 15px); box-shadow: 0 7px 17px #11261b66; }
         .pm-print canvas { width: 100%; height: auto; display: block; }
         .pm-print figcaption { padding: 10px 5px 4px; }
         .pm-print strong, .pm-print span { display: block; }
-        @media(max-width: 720px) { .pm-board { grid-template-columns: 1fr; } }
+        @media(max-width: 720px) {
+            .pm-board { grid-template-columns: 1fr; }
+            .pm-camera-body { grid-template-columns: minmax(0, 1fr) 60px; gap: 7px; padding: 8px; }
+            .pm-shutter { width: 48px; height: 48px; }
+        }
         @media(prefers-reduced-motion: no-preference) {
             .pm-result.is-new .pm-print { animation: pm-hang .38s ease-out both; }
             @keyframes pm-hang { from { opacity: .25; transform: translateY(12px) rotate(-2deg); } }
@@ -107,10 +121,9 @@
                 <h1>23.5°N<br><span>的回甘</span></h1>
                 <p class="hero-lead">走進嘉義的特色咖啡館，記錄空間、咖啡與人的故事。</p>
                 <div class="hero-actions">
-                    <a href="pages/game.html" class="primary-btn">踏上拍攝旅程 <span aria-hidden="true">→</span></a>
+                    <a href="#photo-mission" class="primary-btn">先試拍一張 <span aria-hidden="true">↓</span></a>
                     <a href="cafes.html" class="secondary-btn">觀看咖啡館展間</a>
                 </div>
-                <a class="pm-hero-link" href="#photo-mission">先試拍一張 ↓</a>
             </div>
             <div class="exhibition-stamp">
                 <span aria-hidden="true" data-stamp-face>23.5°N</span>
@@ -124,14 +137,24 @@
                 <header class="pm-intro">
                     <p class="pm-kicker">拍攝任務 · 鉛花咖啡</p>
                     <h2 class="pm-title" id="pm-title">拍下你的展覽照</h2>
-                    <p>先看看照片裡的兩個細節，再挑一個你想留在展牆上的畫面。</p>
+                    <p>選一個取景點，按下相機右側的快門，把你想留住的畫面掛上展牆。</p>
                 </header>
                 <div class="pm-board">
-                    <div class="pm-scene">
-                        <img id="pm-photo" src="img/qianhua-thumb.webp" width="1000" height="750" alt="鉛花咖啡工作室外觀，門旁可見紅磚牆">
-                        <span class="pm-frame" aria-hidden="true" hidden></span>
-                        <button class="pm-pin pm-pin-one" type="button" data-view="brick" aria-label="取景一：紅磚牆" aria-pressed="false">1</button>
-                        <button class="pm-pin pm-pin-two" type="button" data-view="door" aria-label="取景二：工作室門口" aria-pressed="false">2</button>
+                    <div class="pm-camera" role="group" aria-label="取景相機">
+                        <div class="pm-camera-top"><span>23.5°N · 取景相機</span></div>
+                        <div class="pm-camera-body">
+                            <div class="pm-scene">
+                                <img id="pm-photo" src="img/qianhua-thumb.webp" width="1000" height="750" alt="鉛花咖啡工作室外觀，門旁可見紅磚牆">
+                                <span class="pm-frame" aria-hidden="true" hidden></span>
+                                <button class="pm-pin pm-pin-one" type="button" data-view="brick" aria-label="取景一：紅磚牆" aria-pressed="false">1</button>
+                                <button class="pm-pin pm-pin-two" type="button" data-view="door" aria-label="取景二：工作室門口" aria-pressed="false">2</button>
+                            </div>
+                            <div class="pm-camera-grip">
+                                <button id="pm-shutter" class="pm-shutter" type="button" aria-label="按下快門，拍下這個畫面" disabled></button>
+                                <small aria-hidden="true">快門</small>
+                            </div>
+                        </div>
+                        <p id="pm-camera-state" class="pm-camera-state">先選一個取景點</p>
                     </div>
                     <div class="pm-panel">
                         <div aria-live="polite">
@@ -143,7 +166,6 @@
                             <button class="pm-button" type="button" data-view="door" aria-pressed="false">2 工作室門口</button>
                         </div>
                         <div class="pm-actions">
-                            <button id="pm-shutter" class="pm-button pm-primary" type="button" disabled>拍下這個畫面</button>
                             <a class="pm-button" href="pages/qianhua.html">閱讀完整故事</a>
                         </div>
                         <p id="pm-status" role="status"></p>
@@ -253,6 +275,7 @@
             const frame = mission.querySelector('.pm-frame');
             const buttons = [...mission.querySelectorAll('[data-view]')];
             const shutter = mission.querySelector('#pm-shutter');
+            const cameraState = mission.querySelector('#pm-camera-state');
             const result = mission.querySelector('.pm-result');
             const canvas = result.querySelector('canvas');
             const status = mission.querySelector('#pm-status');
@@ -264,6 +287,9 @@
             const imageReady = () => photo.complete && photo.naturalWidth > 0;
             function sync() {
                 shutter.disabled = !selected || !imageReady();
+                cameraState.textContent = imageReady()
+                    ? (selected ? '取景完成，可以按快門' : '先選一個取景點')
+                    : (photo.complete ? '照片暫時無法載入' : '等待照片載入');
                 if (imageReady()) status.textContent = '';
             }
             buttons.forEach(button => button.addEventListener('click', () => {
@@ -293,6 +319,9 @@
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
                 ctx.drawImage(photo, x*w, y*h, size*w, size*h, 0, 0, canvas.width, canvas.height);
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    photo.animate?.([{ filter: 'brightness(1.23)' }, { filter: 'brightness(1)' }], 230);
+                }
                 canvas.setAttribute('aria-label', '取景照片：' + view.name);
                 mission.querySelector('#pm-print-title').textContent = view.title;
                 mission.querySelector('#pm-print-caption').textContent = view.caption;
@@ -304,7 +333,7 @@
             });
             mission.querySelector('#pm-retake').addEventListener('click', () => {
                 result.hidden = true;
-                buttons.find(button => button.dataset.view === selected && button.classList.contains('pm-button'))?.focus();
+                buttons.find(button => button.dataset.view === selected && button.classList.contains('pm-pin'))?.focus();
             });
         })();
     </script>
